@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>StockGard™ — Inventory Health Scoring for Business Central</title>
+<title>StockGard™: Inventory Health Scoring for Business Central</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 :root {
@@ -31,7 +31,7 @@ nav{background:var(--navy-deep);padding:0 32px;height:52px;display:flex;align-it
 #hero::after{content:'';position:absolute;right:-60px;top:-60px;width:400px;height:400px;background:radial-gradient(circle,rgba(233,165,53,.06) 0%,transparent 70%);pointer-events:none}
 #hero.compact{min-height:unset;padding:16px 32px}
 #hero.compact .hero-left{display:none}
-#hero.compact .hero-right{opacity:.4;pointer-events:none}
+#hero.compact .hero-right{opacity:.55;pointer-events:none}
 .hero-grid{max-width:1140px;margin:0 auto;display:grid;grid-template-columns:1fr 480px;gap:56px;align-items:stretch;position:relative;z-index:1;width:100%}
 .hero-eyebrow{display:flex;align-items:center;gap:8px;margin-bottom:20px}
 .hero-eyebrow span{background:rgba(233,165,53,.12);border:1px solid rgba(233,165,53,.25);color:var(--gold);border-radius:20px;padding:3px 12px;font-size:11px;font-weight:600;letter-spacing:.5px;text-transform:uppercase}
@@ -53,7 +53,16 @@ h1 em{font-style:normal;color:var(--gold)}
 .param-row label{display:block;color:rgba(255,255,255,.75);font-size:11px;font-weight:600;margin-bottom:4px}
 .param-row input{width:100%;padding:7px 10px;border-radius:6px;border:1.5px solid rgba(255,255,255,.25);background:rgba(8,21,37,.6);color:#fff;font-size:14px;font-weight:700;font-family:var(--font)}
 .param-row input:focus{outline:none;border-color:var(--gold)}
-.param-row input.bad{border-color:#e8a090}
+.param-row input.bad{border-color:#e8735f;background:rgba(192,57,43,.18)}
+.param-row input.good{border-color:#5fd38d}
+.param-box.ok{background:rgba(39,174,96,.12);border-color:#5fd38d}
+.param-box.ok .param-title{color:#5fd38d}
+.param-box.ok .param-title::after{content:'  ✓';font-weight:900}
+.param-box.need{background:rgba(192,57,43,.16);border-color:#e8735f;animation:nudge .35s ease 2}
+.param-box.need .param-title{color:#ff9d8a}
+@keyframes nudge{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.param-err{display:none;margin-top:9px;padding:8px 11px;border-radius:8px;background:rgba(192,57,43,.22);border:1px solid rgba(232,115,95,.6);color:#ffd2c9;font-size:11.5px;font-weight:600;line-height:1.45}
+.param-box.need .param-err{display:block}
 .param-hint{color:rgba(255,255,255,.4);font-size:10.5px;margin-top:8px;line-height:1.5}
 .drop-icon{font-size:32px;margin-bottom:10px;display:block}
 .drop-title{color:#fff;font-size:15px;font-weight:700;margin-bottom:6px}
@@ -62,16 +71,30 @@ h1 em{font-style:normal;color:var(--gold)}
 .ctag{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:7px 12px}
 .ctag .cname{color:#fff;font-size:12px;font-weight:700;display:block}
 .ctag .cdesc{color:rgba(255,255,255,.4);font-size:10px;margin-top:2px}
+.ctag{position:relative;transition:background .2s,border-color .2s}
+.ctag.ok{background:rgba(39,174,96,.16);border-color:#5fd38d}
+.ctag.ok .cname::after{content:'\2713';position:absolute;right:12px;top:8px;color:#5fd38d;font-size:14px;font-weight:900}
+.ctag .cfile{display:none;color:#8fe3ad;font-size:10.5px;font-weight:700;margin-top:3px;word-break:break-all}
+.ctag.ok .cfile{display:block}
+.drop-card.locked .drop-files .ctag.ok{opacity:1}
 #fileInput,#fileInput2{display:none}
 
-#main{padding:0 32px;max-width:1200px;margin:0 auto;width:100%;background:#fff}
-.sbar{background:#f9f9fb;border:1px solid var(--gray-mid);border-radius:8px;padding:11px 16px;margin:16px 0 0;display:none;align-items:center;gap:10px;font-size:12px}
+#main{padding:0 32px;max-width:1200px;margin:0 auto;width:100%;background:transparent}
+.sbar{display:none;align-items:center;gap:12px;margin:14px 0 0;padding:12px 16px;border-radius:12px;background:var(--navy);border:1px solid var(--navy-border);border-left:4px solid var(--gold);color:rgba(255,255,255,.82);font-size:12.5px;line-height:1.55;box-shadow:0 4px 18px rgba(0,0,0,.25)}
 .sbar.on{display:flex}
-.sbar.loading{border-color:#2980b9;background:#ebf5fb}
-.sbar.ok{border-color:var(--green-border);background:var(--green-bg)}
-.sbar.err{border-color:var(--red-border);background:var(--red-bg)}
-.sbar.wait{border-color:#f0c870;background:#fffbf0}
-.spin{width:14px;height:14px;border:2px solid var(--gray-mid);border-top-color:#2980b9;border-radius:50%;animation:sp .7s linear infinite;flex-shrink:0}
+.sbar .sb-ic{flex-shrink:0;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900}
+.sbar .sb-msg{flex:1}
+.sbar .sb-msg strong{color:#fff}
+.sbar .sb-act{display:flex;gap:8px;align-items:center;flex-shrink:0}
+.sbar .sb-reset{color:rgba(255,255,255,.55);font-size:11.5px;font-weight:700;text-decoration:none;border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:4px 11px;white-space:nowrap}
+.sbar .sb-reset:hover{color:#fff;border-color:rgba(255,255,255,.4)}
+.sbar .btn-gold{padding:7px 16px}
+.sbar.loading{border-left-color:#5dade2}.sbar.loading .sb-ic{background:rgba(93,173,226,.15)}
+.sbar.ok{border-left-color:#5fd38d}.sbar.ok .sb-ic{background:rgba(39,174,96,.18);color:#5fd38d}
+.sbar.err{border-left-color:#e8735f}.sbar.err .sb-ic{background:rgba(192,57,43,.22);color:#ff9d8a}
+.sbar.wait{border-left-color:var(--gold)}.sbar.wait .sb-ic{background:rgba(233,165,53,.16);color:var(--gold)}
+.spin{width:14px;height:14px;border:2px solid rgba(255,255,255,.2);border-top-color:#5dade2;border-radius:50%;animation:sp .7s linear infinite;flex-shrink:0}
+#results{background:#fff;border-radius:14px;padding:22px 24px 40px;margin-top:14px}
 @keyframes sp{to{transform:rotate(360deg)}}
 
 .total-banner{background:var(--navy);border:1px solid var(--navy-border);border-radius:12px;padding:20px 28px;margin:16px 0 12px;display:flex;align-items:center;gap:20px;box-shadow:0 4px 20px rgba(8,21,37,.3)}
@@ -115,8 +138,18 @@ h1 em{font-style:normal;color:var(--gold)}
 .callout strong{color:var(--red)}
 .callout .btn{padding:5px 12px;font-size:11px}
 
-.gap-banner{background:#fff2cc;border:1px solid #f0c870;border-radius:8px;padding:10px 16px;margin-bottom:16px;font-size:12px;color:#7a5c00;display:none;line-height:1.7}
+.gap-banner{display:none;margin-bottom:16px;border:1px solid var(--gray-mid);border-radius:12px;background:#fbfcfd;overflow:hidden}
 .gap-banner.on{display:block}
+.gap-head{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--navy);color:#fff;font-size:12px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;cursor:pointer;user-select:none}
+.gap-head .gcount{background:var(--gold);color:var(--navy-deep);border-radius:10px;padding:1px 8px;font-size:11px}
+.gap-head .gtoggle{margin-left:auto;color:rgba(255,255,255,.55);font-size:11px;text-transform:none;letter-spacing:0;font-weight:600}
+.gap-list{padding:4px 16px 8px}
+.gap-banner.closed .gap-list{display:none}
+.gnote{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #eef1f4;font-size:12px;line-height:1.55;color:#3d4b5c}
+.gnote:last-child{border-bottom:none}
+.gnote .gk{flex-shrink:0;width:118px;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;color:var(--navy);padding-top:1px}
+.gnote.warn .gk{color:#b8660a}
+.gnote strong{color:var(--navy)}
 
 .action-bar{background:#f9f9fb;border:1px solid var(--gray-mid);border-radius:8px;padding:11px 16px;margin-bottom:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;box-shadow:0 1px 3px rgba(0,0,0,.04)}
 .btn{padding:8px 18px;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;border:none;transition:all .15s;font-family:var(--font)}
@@ -166,6 +199,25 @@ table.itbl tr.hl td:first-child{box-shadow:inset 4px 0 0 var(--gold)}
 .vel{display:inline-block;width:20px;text-align:center;border-radius:4px;font-size:10px;font-weight:800}
 .vel.A{background:var(--navy);color:var(--gold)}.vel.B{background:#d0dbe8;color:var(--navy)}.vel.C{color:#aaa}
 .empty-state{padding:48px;text-align:center;color:#bbb;font-size:13px}
+.view-tabs{display:flex;gap:8px;margin:4px 0 14px}
+.vtab{padding:9px 18px;border-radius:9px;border:1.5px solid var(--gray-mid);background:#fff;font-weight:800;font-size:13px;color:#556;cursor:pointer;font-family:var(--font)}
+.vtab.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.vtab .filter-count{font-size:11px}
+.plan-banner{background:var(--navy);border-radius:12px;padding:16px 22px;margin-bottom:12px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.plan-banner div{color:rgba(255,255,255,.6);font-size:11px;text-transform:uppercase;letter-spacing:.5px;font-weight:700}
+.plan-banner b{display:block;color:var(--gold);font-size:30px;font-weight:900;letter-spacing:-1px;text-transform:none}
+.sup-card{background:#fffbf0;border:1px solid #f0c870;border-radius:10px;padding:12px 16px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;font-size:12px;color:#5c4a12}
+.sup-card label{font-weight:700;display:flex;align-items:center;gap:6px}
+.sup-card input{border:1.5px solid #e0c88a;border-radius:6px;padding:5px 8px;font-size:12.5px;font-family:var(--font);width:120px}
+.sup-card input[type=number]{width:70px}
+.sup-card .muted{color:#9a8655;font-size:11px}
+td.dl{font-weight:900;font-size:14px;text-align:center!important;border-left:2px solid var(--navy)!important;border-right:2px solid var(--navy)!important}
+td.dl.r{background:#ffc7ce!important;color:#9c0006}td.dl.a{background:#ffeb9c!important;color:#9c5700}td.dl.y{background:#fff6d5!important;color:#7f6000}td.dl.g{color:#7f8c8d}
+th.dlh{background:var(--gold)!important;color:var(--navy)!important}
+td.act{white-space:normal!important;min-width:300px;max-width:420px;line-height:1.35;font-weight:700}
+td.act.r{color:#a52a20}td.act.a{color:#9c5700}td.act.g{color:#7f8c8d;font-weight:400}
+td.also{white-space:normal!important;min-width:260px;max-width:380px;font-size:11px;color:#556;line-height:1.35}
+tr.rep td:nth-child(2){box-shadow:inset 4px 0 0 #b8c2cc}
 
 footer{background:var(--navy-deep);padding:24px 32px;border-top:1px solid var(--navy-border);text-align:center;margin-top:48px}
 footer p{color:rgba(255,255,255,.28);font-size:11px;line-height:1.9}
@@ -191,47 +243,51 @@ footer a:hover{color:var(--gold)}
     <div class="hero-left">
       <div class="hero-eyebrow"><span>Inventory Health Tool</span></div>
       <h1>Buyers reorder<br>on gut feel because<br><em>nobody scored the SKUs.</em></h1>
-      <p class="hero-desc">StockGard scores every item against your lead time and safety stock, separates true stockouts from low stock, and hands your buyer a queue sorted into five buckets — Act Now first.</p>
+      <p class="hero-desc">StockGard scores every item against your lead time and safety stock, separates true stockouts from low stock, and hands your buyer a queue sorted into five buckets, Act Now first.</p>
       <div class="hero-feats">
-        <div class="feat">Projected run-out dates from open sales and purchase lines — see what runs out before it does</div>
+        <div class="feat">Projected run-out dates from open sales and purchase lines: see what runs out before it does</div>
         <div class="feat">Oversold, backorders, and true stockouts (nothing on hand) separated and prioritized</div>
         <div class="feat">Five buckets: Act Now / Reorder / Healthy / Excess &amp; Obsolete / Housekeeping</div>
-        <div class="feat">Scored on inventory position (On Hand + Open PO − Open SO) — committed demand counts</div>
-        <div class="feat">Export to Excel — one tab per bucket + All Items + Run Notes</div>
-        <div class="feat">Runs entirely in your browser — no data leaves your machine</div>
+        <div class="feat">Scored on inventory position (On Hand + Open PO − Open SO); committed demand counts</div>
+        <div class="feat">Export to Excel: one tab per bucket + All Items + Run Notes</div>
+        <div class="feat">Runs entirely in your browser; no data leaves your machine</div>
       </div>
     </div>
     <div class="hero-right">
       <div class="drop-card locked" id="dropZone">
         <div class="param-box" id="paramBox">
-          <div class="param-title">Step 1 — Planning targets (required)</div>
+          <div class="param-title">Step 1: Planning targets (required)</div>
           <div class="param-row">
             <div><label for="inLT">Lead Time (calendar days)</label><input type="number" id="inLT" min="1" max="365" step="1" placeholder="e.g. 90"></div>
             <div><label for="inSS">Safety Stock (calendar days)</label><input type="number" id="inSS" min="0" max="180" step="1" placeholder="e.g. 30"></div>
           </div>
           <div class="param-hint">Global targets applied to every item. You can adjust them after the analysis runs.</div>
+          <div class="param-err" id="paramErr">Enter Lead Time and Safety Stock (calendar days) first, then drop your files.</div>
         </div>
         <div class="drop-files" id="dropFiles">
           <span class="drop-icon">📊</span>
-          <div class="drop-title" id="dropTitle">Step 2 — Drop your exports here</div>
-          <div class="drop-sub">Drop files together or one at a time — detected by column headers. Scoring starts once Items + ADU are both in.</div>
+          <div class="drop-title" id="dropTitle">Step 2: Drop your exports here</div>
+          <div class="drop-sub">Drop files together or one at a time, detected by column headers. Scoring starts once Items + ADU are both in.</div>
           <div class="col-list">
-            <div class="ctag"><span class="cname">Items <span style="color:rgba(233,165,53,.7);font-weight:400">(Items module view)</span></span><span class="cdesc">No., Description, Category, Quantity on Hand, Qty. on Purch. Order, Qty. on Sales Order</span></div>
-            <div class="ctag"><span class="cname">ADU <span style="color:rgba(233,165,53,.7);font-weight:400">(PBIX export)</span></span><span class="cdesc">ItemNo, Planning ADU, Effective Sale Price / Unit, Last Sale Date, Source Check</span></div>
-            <div class="ctag"><span class="cname">Zero Shipped New Items <span style="color:rgba(233,165,53,.7);font-weight:400">(optional)</span></span><span class="cdesc">Item, Customer, Customer First Activity, Open SO Qty</span></div>
-            <div class="ctag"><span class="cname">Sales Lines <span style="color:rgba(233,165,53,.7);font-weight:400">(optional — dates stock-outs)</span></span><span class="cdesc">Document No., No., Outstanding Quantity, Shipment Date (+ Document Type if available)</span></div>
-            <div class="ctag"><span class="cname">Purchase Lines <span style="color:rgba(233,165,53,.7);font-weight:400">(optional — dates receipts)</span></span><span class="cdesc">Document No., No., Outstanding Quantity, Expected Receipt Date (+ Document Type if available)</span></div>
+            <div class="ctag" data-role="items"><span class="cname">Items <span style="color:rgba(233,165,53,.7);font-weight:400">(Items module view)</span></span><span class="cdesc">No., Description, Category, Quantity on Hand, Qty. on Purch. Order, Qty. on Sales Order</span><span class="cfile" id="cf_items"></span></div>
+            <div class="ctag" data-role="adu"><span class="cname">ADU <span style="color:rgba(233,165,53,.7);font-weight:400">(PBIX export)</span></span><span class="cdesc">ItemNo, Planning ADU, Effective Sale Price / Unit, Last Sale Date, Source Check</span><span class="cfile" id="cf_adu"></span></div>
+            <div class="ctag" data-role="newitems"><span class="cname">Zero Shipped New Items <span style="color:rgba(233,165,53,.7);font-weight:400">(optional)</span></span><span class="cdesc">Item, Customer, Customer First Activity, Open SO Qty</span><span class="cfile" id="cf_newitems"></span></div>
+            <div class="ctag" data-role="sales"><span class="cname">Sales Lines <span style="color:rgba(233,165,53,.7);font-weight:400">(optional, dates stock-outs)</span></span><span class="cdesc">Document No., No., Outstanding Quantity, Shipment Date (+ Document Type if available)</span><span class="cfile" id="cf_sales"></span></div>
+            <div class="ctag" data-role="purch"><span class="cname">Purchase Lines <span style="color:rgba(233,165,53,.7);font-weight:400">(optional, dates receipts)</span></span><span class="cdesc">Document No., Line No., No., Location Code, Buy-from Vendor No., Outstanding Quantity, Expected Receipt Date (+ Document Type if available)</span><span class="cfile" id="cf_purch"></span></div>
+            <div class="ctag" data-role="factory"><span class="cname">Factory open-order schedule <span style="color:rgba(233,165,53,.7);font-weight:400">(optional, .xls from the factory)</span></span><span class="cdesc">PN, PO, Expecting ship date, Pending, Unproduced; Chinese headers read automatically</span><span class="cfile" id="cf_factory"></span></div>
+            <div class="ctag" data-role="packing"><span class="cname">Packing lists <span style="color:rgba(233,165,53,.7);font-weight:400">(optional, one per container)</span></span><span class="cdesc">PO No., PO Line No., Item No., Qty. to Receive, Container No.; ship date read from the file name</span><span class="cfile" id="cf_packing"></span></div>
+            <div class="ctag" data-role="prevplan"><span class="cname">Previous StockGard export <span style="color:rgba(233,165,53,.7);font-weight:400">(optional)</span></span><span class="cdesc">Marks items already on the last Run-out Plan and keeps their Flagged since date</span><span class="cfile" id="cf_prevplan"></span></div>
           </div>
         </div>
       </div>
-      <input type="file" id="fileInput" accept=".xlsx,.csv" multiple>
+      <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" multiple>
     </div>
   </div>
 </div>
 
 <div id="main">
-  <div id="sbar" class="sbar" style="background:#fff;margin-top:0"></div>
-  <div id="results" style="display:none;padding:24px 0 40px;background:#fff">
+  <div id="sbar" class="sbar"></div>
+  <div id="results" style="display:none">
 
     <div class="total-banner" id="totalBanner">
       <div class="total-num" id="totalNum">0</div>
@@ -248,12 +304,20 @@ footer a:hover{color:var(--gold)}
         <div class="ctl"><label for="ssSlider">Safety Stock<small>calendar days</small></label><input type="range" id="ssSlider" min="0" max="180" step="1" value="30"><span class="lt-val" id="ssVal">30 d</span></div>
         <div class="ctl"><label for="cySlider">Order Cycle<small>days of cover per order</small></label><input type="range" id="cySlider" min="0" max="365" step="5" value="60"><span class="lt-val" id="cyVal">60 d</span></div>
         <div class="ctl"><label for="imSlider">Runs Out window<small>projected days left ≤</small></label><input type="range" id="imSlider" min="0" max="60" step="1" value="14"><span class="lt-val" id="imVal">14 d</span></div>
-        <div class="ctl"><label for="acSlider">Stockout – Active<small>last sale ≤ (days)</small></label><input type="range" id="acSlider" min="7" max="365" step="1" value="90"><span class="lt-val" id="acVal">90 d</span></div>
-        <div class="ctl"><label for="faSlider">Stockout – Fading<small>last sale ≤ (days)</small></label><input type="range" id="faSlider" min="8" max="730" step="1" value="180"><span class="lt-val" id="faVal">180 d</span></div>
+        <div class="ctl"><label for="acSlider">Stockout - Active<small>last sale ≤ (days)</small></label><input type="range" id="acSlider" min="7" max="365" step="1" value="90"><span class="lt-val" id="acVal">90 d</span></div>
+        <div class="ctl"><label for="faSlider">Stockout - Fading<small>last sale ≤ (days)</small></label><input type="range" id="faSlider" min="8" max="730" step="1" value="180"><span class="lt-val" id="faVal">180 d</span></div>
         <div class="ctl"><label for="pctSlider">% Adjustment<small>scales ADU (demand)</small></label><input type="range" id="pctSlider" min="-50" max="100" step="5" value="0"><span class="lt-val" id="pctVal">0%</span></div>
       </div>
       <div class="ctl-derived" id="ctlDerived"></div>
-      <div class="lt-note">All day values are calendar days. Reorder point = Lead Time + Safety Stock. Max = Reorder point + Order Cycle. Tiers use inventory position (On Hand + Open PO − Open SO) in days of ADU. Stockout labels apply only when On Hand ≤ 0; items with stock on the floor get a projected run-out date (needs Sales / Purchase Lines for dated orders). % Adjustment scales ADU only — +15% means "expect 15% more demand."</div>
+      <div class="lt-note">All day values are calendar days. Reorder point = Lead Time + Safety Stock. Max = Reorder point + Order Cycle. Tiers use inventory position (On Hand + Open PO − Open SO) in days of ADU. Stockout labels apply only when On Hand ≤ 0; items with stock on the floor get a projected run-out date (needs Sales / Purchase Lines for dated orders). % Adjustment scales ADU only: +15% means "expect 15% more demand."</div>
+    </div>
+
+    <div class="sup-card" id="supCard">
+      <strong>Supply settings</strong>
+      <label>Ocean transit <input type="number" id="inTransit" min="0" max="120" value="35"> days <span class="muted">(factory ship date to receipt)</span></label>
+      <label>Container ETA <input type="date" id="inContEta"> <span class="muted">(blank = ship date + transit)</span></label>
+      <label>Shutdown delay <input type="number" id="inShutDelay" min="0" max="90" value="21"> days <span class="muted">(added to lead time for new orders)</span></label>
+      <label>Shutdown date <input type="date" id="inShutDate"> <span class="muted">(CNY)</span></label>
     </div>
 
     <div class="gap-banner" id="gapBanner"></div>
@@ -268,9 +332,11 @@ footer a:hover{color:var(--gold)}
       <button class="btn btn-outline" onclick="document.getElementById('fileInput2').click()">＋ Add / replace optional files</button>
       <button class="btn btn-outline" onclick="SGX.reset()">↩ Start Over</button>
       <span class="fnote" id="fnote"></span>
-      <input type="file" id="fileInput2" accept=".xlsx,.csv" multiple>
+      <input type="file" id="fileInput2" accept=".xlsx,.xls,.csv" multiple>
     </div>
 
+    <div class="view-tabs" id="viewTabs"></div>
+    <div class="plan-banner" id="planBanner" style="display:none"></div>
     <div class="filter-bar" id="bucketBar"></div>
     <div class="filter-bar sub" id="labelBar"></div>
 
@@ -296,15 +362,15 @@ footer a:hover{color:var(--gold)}
 </footer>
 
 <script id="sg-engine">
-/* ===== StockGard scoring engine — pure functions, no DOM. ===== */
+/* ===== StockGard scoring engine: pure functions, no DOM. ===== */
 const SGEngine = (function() {
 
   const LABELS = {
     OVERSOLD:  { name:'Oversold',                 bucket:'ACT',     cls:'b-darkred', desc:'Open SO exceeds On Hand + Open PO. Committed demand is larger than everything in stock and on order; more units must be ordered.' },
-    BACKORDER: { name:'Backorder – Expedite PO',  bucket:'ACT',     cls:'b-red',     desc:'Open SOs exceed On Hand. Any on-hand stock is fully committed to those SOs; the open PO covers the remaining SO qty (Backorder Qty). Expedite the PO.' },
-    SO_ACTIVE: { name:'Stockout – Active',        bucket:'ACT',     cls:'b-red',     desc:'Nothing on hand (On Hand ≤ 0). Sold within the Active window.' },
-    SO_FADING: { name:'Stockout – Fading',        bucket:'ACT',     cls:'b-orange',  desc:'Nothing on hand (On Hand ≤ 0). Last sale between the Active and Fading windows.' },
-    SO_LAPSED: { name:'Stockout – Lapsed',        bucket:'ACT',     cls:'b-brown',   desc:'Nothing on hand (On Hand ≤ 0). No sale beyond the Fading window. Restock-or-retire decision.' },
+    BACKORDER: { name:'Backorder - Expedite PO',  bucket:'ACT',     cls:'b-red',     desc:'Open SOs exceed On Hand. Any on-hand stock is fully committed to those SOs; the open PO covers the remaining SO qty (Backorder Qty). Expedite the PO.' },
+    SO_ACTIVE: { name:'Stockout - Active',        bucket:'ACT',     cls:'b-red',     desc:'Nothing on hand (On Hand ≤ 0). Sold within the Active window.' },
+    SO_FADING: { name:'Stockout - Fading',        bucket:'ACT',     cls:'b-orange',  desc:'Nothing on hand (On Hand ≤ 0). Last sale between the Active and Fading windows.' },
+    SO_LAPSED: { name:'Stockout - Lapsed',        bucket:'ACT',     cls:'b-brown',   desc:'Nothing on hand (On Hand ≤ 0). No sale beyond the Fading window. Restock-or-retire decision.' },
     RUNS_OUT:  { name:'Runs Out Soon',            bucket:'ACT',     cls:'b-orange',  desc:'Stock is on the floor today but is projected to run out within the Runs Out window. Projection: on hand + dated PO receipts − the greater of (open SO lines by ship date) or (ADU × days). Late SO lines count as due today; past-due POs are left out.' },
     CRITICAL:  { name:'Critical',                 bucket:'REORDER', cls:'b-red',     desc:'Inventory position covers less than the Lead Time. A new order placed today arrives after coverage runs out.' },
     REORDER:   { name:'Reorder',                  bucket:'REORDER', cls:'b-orange',  desc:'Inventory position is between Lead Time and the Reorder Point (LT + SS). Time to order.' },
@@ -312,8 +378,8 @@ const SGEngine = (function() {
     OVERSTOCK: { name:'Overstock',                bucket:'EXCESS',  cls:'b-blue',    desc:'Inventory position is above Max (LT + SS + Order Cycle). Check DoC for severity.' },
     DEAD:      { name:'Dead Inventory',           bucket:'EXCESS',  cls:'b-gray',    desc:'Sold before, no sale in the last 365 days (ADU = 0), still holding stock, PO, or SO.' },
     OBSOLETE:  { name:'Obsolete',                 bucket:'EXCESS',  cls:'b-purple',  desc:'No sales on record in the ADU source, still holding stock, PO, or SO.' },
-    NEW:       { name:'New – Awaiting First Ship',bucket:'HOUSE',   cls:'b-light',   desc:'No demand signal yet; listed in the Zero Shipped New Items file.' },
-    INACTIVE:  { name:'Inactive – Cleanup',       bucket:'HOUSE',   cls:'b-light',   desc:'No demand signal and nothing on hand, on order, or on SO. Item master cleanup candidate.' }
+    NEW:       { name:'New - Awaiting First Ship',bucket:'HOUSE',   cls:'b-light',   desc:'No demand signal yet; listed in the Zero Shipped New Items file.' },
+    INACTIVE:  { name:'Inactive - Cleanup',       bucket:'HOUSE',   cls:'b-light',   desc:'No demand signal and nothing on hand, on order, or on SO. Item master cleanup candidate.' }
   };
   const LABEL_ORDER = ['OVERSOLD','BACKORDER','SO_ACTIVE','SO_FADING','SO_LAPSED','RUNS_OUT','CRITICAL','REORDER','STABLE','OVERSTOCK','DEAD','OBSOLETE','NEW','INACTIVE'];
   const BUCKETS = [
@@ -364,6 +430,9 @@ const SGEngine = (function() {
   // Role detection by headers
   function detectRole(rows) {
     if (!rows || !rows.length) return null;
+    if (hasLike(rows, '存货编码') || hasLike(rows, 'expecting ship date')) return 'factory';
+    if (hasCol(rows, ['container no.']) && hasCol(rows, ['po no.'])) return 'packing';
+    if (hasCol(rows, ['days left per bc'])) return 'prevplan';
     if (hasCol(rows, ['customer first activity'])) return 'newitems';
     if (hasCol(rows, ['shipment date']) && hasCol(rows, ['outstanding quantity','outstanding qty. (base)'])) return 'sales';
     if (hasCol(rows, ['expected receipt date']) && hasCol(rows, ['outstanding quantity','outstanding qty. (base)'])) return 'purch';
@@ -458,7 +527,7 @@ const SGEngine = (function() {
       const item = String(col(r, ['No.'])).trim();
       const date = toDate(col(r, dateCols));
       if (!date) out.noDate++;
-      (map[item] = map[item] || []).push({ date, qty: qtyOf(r), doc: docOf(r), cust: String(col(r, ['Sell-to Customer Name','Buy-from Vendor Name','Sell-to Customer No.'])).trim() });
+      (map[item] = map[item] || []).push({ date, qty: qtyOf(r), doc: docOf(r), cust: String(col(r, ['Sell-to Customer Name','Buy-from Vendor Name','Sell-to Customer No.'])).trim(), line: String(col(r, ['Line No.'])).trim(), loc: String(col(r, ['Location Code'])).trim(), vendor: String(col(r, ['Buy-from Vendor No.'])).trim() });
       out.kept++;
     });
     out.excludedDocs = out.excludedDocs.size;
@@ -466,7 +535,7 @@ const SGEngine = (function() {
   }
 
   // Day-by-day projection out to `horizon` days. Returns first day the balance reaches 0 (or null).
-  // demand(d) = max(cumulative SO due by d, ADU × d) — forecast consumption; supply(d) = dated PO receipts by d.
+  // demand(d) = max(cumulative SO due by d, ADU × d); forecast consumption; supply(d) = dated PO receipts by d.
   // Also reports what drove the run-out: the SO line that pushed the balance to zero, or ADU burn.
   function project(onHand, adu, soEv, poEv, horizon) {
     const start = Math.max(onHand, 0);
@@ -490,8 +559,185 @@ const SGEngine = (function() {
     return null;
   }
 
-  // params: { lt, ss, cycle, imminent, activeDays, fadingDays, pct }
-  function score(master, aduP, newP, params, now, salesP, purchP) {
+
+  // ===== Supply overlay: factory open-order schedule + container packing lists =====
+  const NOTE_EN = {'0库存':'Zero stock (urgent)','新产品':'New product','优先安排':'Priority','6个月的订单':'6-month order','急单':'Rush order','加急':'Expedited','新产品-急单':'New product; rush order','新产品-加急':'New product; expedited','急单-新产品':'Rush order; new product','消库存-急单':'Stock clearance; rush order','快递':'Express'};
+  function noteEn(s) {
+    s = String(s || '').trim(); if (!s) return '';
+    if (NOTE_EN[s]) return NOTE_EN[s];
+    let t = s; Object.keys(NOTE_EN).sort((a,b) => b.length - a.length).forEach(k => { t = t.split(k).join(NOTE_EN[k] + ' '); });
+    return t.replace(/外协物料到货时间/g, 'Outsourced material arrived ').replace(/快递了(\d+)箱去NJ/g, '$1 cartons sent to NJ by express').replace(/万/g, '0,000').replace(/，/g, ', ').replace(/\s+/g, ' ').trim();
+  }
+  function keyLike(row, needles, startsOnly) {
+    const keys = Object.keys(row);
+    for (const n of needles) {
+      const k = keys.find(k => { const s = norm(k); return startsOnly ? s.startsWith(n) : s.includes(n); });
+      if (k !== undefined) return row[k];
+    }
+    return '';
+  }
+  function hasLike(rows, needle) { return rows.length && Object.keys(rows[0]).some(k => norm(k).includes(needle)); }
+  function poDigits(v) { const m = String(v || '').match(/(\d{5,})/); return m ? m[1] : ''; }
+  function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+
+  function parseFactory(sheets) {
+    const lines = [];
+    sheets.forEach(s => s.rows.forEach(r => {
+      const item = String(keyLike(r, ['存货编码'], true) || '').trim();
+      const ship = toDate(keyLike(r, ['预发货日期', 'expecting ship date']));
+      if (!item || !ship) return;
+      lines.push({ sheet: s.name, file: s.file, item, poRef: String(keyLike(r, ['销售订单号'], true)).trim(), po: poDigits(keyLike(r, ['销售订单号'], true)),
+        ordered: toDate(keyLike(r, ['订单日期'], true)), ship,
+        mode: /快递/.test(String(keyLike(r, ['发运方式'], true))) ? 'Express' : '',
+        note: noteEn(keyLike(r, ['更改说明'], true)),
+        qty: numOf(keyLike(r, ['数量'], true)), shipped: numOf(keyLike(r, ['累计出库数量'], true)),
+        pending: numOf(keyLike(r, ['未出库数量'], true)), unprod: numOf(keyLike(r, ['未生产数'], true)) });
+    }));
+    return lines;
+  }
+  function parsePacking(sheets) {
+    const lines = [];
+    sheets.forEach(s => {
+      const m = String(s.file).match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+      const shipped = m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
+      s.rows.forEach(r => {
+        const item = String(col(r, ['Item No.'])).trim(), po = poDigits(col(r, ['PO No.']));
+        if (!item || !po) return;
+        lines.push({ file: s.file, shipped, po, line: String(col(r, ['PO Line No.'])).trim(), item, qty: numOf(col(r, ['Qty. to Receive','Quantity'])), cont: String(col(r, ['Container No.'])).trim(), lot: String(col(r, ['Lot No.'])).trim() });
+      });
+    });
+    return lines;
+  }
+
+  // Builds one supply timeline per item. Priority: container > factory schedule > BC AT_SEA > BC date.
+  // opts: { transit, contEta (Date|null), today }
+  function buildSupply(purchP, fac, pack, opts) {
+    const today = opts.today, T = opts.transit;
+    const facK = {}, packK = {}, facDocs = new Set(), packDocs = new Set();
+    (fac || []).forEach(z => { (facK[z.po + '|' + z.item] = facK[z.po + '|' + z.item] || []).push(z); facDocs.add(z.po); z.arr = addDays(z.ship < today ? today : z.ship, T); z.late = z.ship < today; });
+    (pack || []).forEach(c => { (packK[c.po + '|' + c.item] = packK[c.po + '|' + c.item] || []).push(c); packDocs.add(c.po); c.eta = opts.contEta || (c.shipped ? addDays(c.shipped, T) : today); });
+    const facLoaded = !!(fac && fac.length);
+    const maxFacPO = facLoaded ? Math.max(...fac.filter(z => z.po).map(z => +z.po)) : 0;
+    const bcLines = purchP ? purchP.map : {};
+    const chinaV = new Set(); let hasVendor = false, hasLoc = false;
+    Object.keys(bcLines).forEach(it => bcLines[it].forEach(l => { if (l.vendor) hasVendor = true; if (l.loc) hasLoc = true; if (l.vendor && (facK[l.doc + '|' + it] || packK[l.doc + '|' + it])) chinaV.add(l.vendor); }));
+    const isChina = (l, it) => l.vendor ? chinaV.has(l.vendor) : (facDocs.has(l.doc) || packDocs.has(l.doc));
+    const items = {}, upd = [];
+    const get = it => (items[it] = items[it] || { conf: [], unconf: [], flags: [], facPending: 0 });
+    const fd = d => d ? d.toLocaleString('en-US', { month:'short' }) + ' ' + d.getDate() : '';
+    const fq = q => Math.round(q).toLocaleString('en-US');
+    Object.keys(bcLines).forEach(it => {
+      const S = get(it), byDoc = {};
+      bcLines[it].forEach(l => (byDoc[l.doc] = byDoc[l.doc] || []).push(l));
+      Object.keys(byDoc).forEach(doc => {
+        const lines = byDoc[doc], B = lines.reduce((a,l) => a + l.qty, 0);
+        const cl = packK[doc + '|' + it] || [], C = Math.min(B, cl.reduce((a,c) => a + c.qty, 0));
+        if (C > 0) { const eta = cl.reduce((a,c) => c.eta < a ? c.eta : a, cl[0].eta); S.conf.push({ date: eta < today ? today : eta, qty: C, po: doc, ship: null, late: false, note: 'Container ' + [...new Set(cl.map(c => c.cont))].sort().join(', '), src: 'container' }); }
+        let rem = B - C;
+        const fl = facK[doc + '|' + it];
+        if (fl && rem > 0) fl.slice().sort((a,b) => a.ship - b.ship).forEach(z => { const take = Math.min(rem, z.pending); if (take > 0) { S.conf.push({ date: z.arr, qty: take, po: doc, ship: z.ship, late: z.late, note: z.note, src: 'factory' }); rem -= take; } });
+        if (fl && rem > 0.5) { S.unconf.push({ po: doc, qty: rem, why: fl.some(z => z.shipped > 0) ? 'shipped per factory, not received in BC' : 'BC qty above factory pending' }); rem = 0; }
+        lines.slice().sort((a,b) => (a.date || 0) - (b.date || 0)).forEach(l => {
+          if (rem <= 0.5) return;
+          const q = Math.min(rem, l.qty); rem -= q;
+          const future = l.date && l.date >= today, china = (facLoaded || !!(pack && pack.length)) && isChina(l, it);
+          if (china && l.loc === 'AT_SEA' && future) S.conf.push({ date: l.date, qty: q, po: doc, ship: null, late: false, note: '', src: 'water' });
+          else if (china && l.loc === 'AT_SEA') S.unconf.push({ po: doc, qty: q, why: 'on the water per BC but past due; confirm ETA' });
+          else if (china && facLoaded) S.unconf.push({ po: doc, qty: q, why: (+doc > maxFacPO ? 'newer than factory list; confirm factory has it' : 'not on factory open list; shipped or cancelled?') });
+          else if (future) S.conf.push({ date: l.date, qty: q, po: doc, ship: null, late: false, note: '', src: 'bc' });
+          else S.unconf.push({ po: doc, qty: q, why: 'past due in BC' });
+        });
+      });
+    });
+    (fac || []).forEach(z => {
+      const S = get(z.item); S.facPending += z.pending;
+      const bcDocs = new Set((bcLines[z.item] || []).map(l => l.doc));
+      if (!bcDocs.has(z.po)) { S.conf.push({ date: z.arr, qty: z.pending, po: z.po, ship: z.ship, late: z.late, note: z.note, src: 'factory-noBC' }); S.flags.push('PO ' + z.po + ' on factory list but not in BC'); }
+    });
+    Object.values(items).forEach(S => S.conf.sort((a,b) => a.date - b.date));
+    // ---- BC update list for the supply team ----
+    if (facLoaded || (pack && pack.length)) {
+      const bcK = {};
+      Object.keys(bcLines).forEach(it => bcLines[it].forEach(l => (bcK[l.doc + '|' + it] = bcK[l.doc + '|' + it] || []).push(l)));
+      Object.keys(facK).forEach(k => {
+        const zs = facK[k], it = zs[0].item, po = zs[0].po, bl = bcK[k] || [];
+        const pend = zs.reduce((a,z) => a + z.pending, 0), ship = zs.reduce((a,z) => z.ship < a ? z.ship : a, zs[0].ship), arr = zs.reduce((a,z) => z.arr < a ? z.arr : a, zs[0].arr);
+        if (!bl.length) { upd.push({ item: it, po, loc: '', bcQty: null, bcDate: null, facPending: pend, ship, arr, off: null, msg: 'Factory has this PO line open; not found in BC. Add or correct the PO line.' }); return; }
+        const bq = bl.reduce((a,l) => a + l.qty, 0), dated = bl.filter(l => l.date), bd = dated.length ? dated.reduce((a,l) => l.date < a ? l.date : a, dated[0].date) : null;
+        const off = bd ? Math.round((bd - arr) / 864e5) : null, msg = [];
+        if (packK[k]) return; // container lines handled below
+        if (off !== null && Math.abs(off) > 7) msg.push('Change expected receipt from ' + fd(bd) + ' to ' + fd(arr));
+        if (Math.abs(bq - pend) > 0.5) msg.push('BC outstanding ' + fq(bq) + ' vs factory pending ' + fq(pend) + (bq > pend && zs.some(z => z.shipped > 0) ? '; difference likely shipped, record the shipment' : ''));
+        if (zs.some(z => z.late)) msg.push('Factory ship date ' + fd(ship) + ' already passed; get a new ship date');
+        if (msg.length) upd.push({ item: it, po, loc: bl[0].loc, bcQty: bq, bcDate: bd, facPending: pend, ship, arr, off, msg: msg.join('; ') });
+      });
+      Object.keys(packK).forEach(k => {
+        const cl = packK[k], it = cl[0].item, po = cl[0].po, bl = bcK[k] || [], cq = cl.reduce((a,c) => a + c.qty, 0), conts = [...new Set(cl.map(c => c.cont))].sort().join(', '), eta = cl[0].eta;
+        if (!bl.length) { upd.push({ item: it, po, loc: '', bcQty: null, bcDate: null, facPending: null, ship: cl[0].shipped, arr: eta, off: null, msg: 'On container ' + conts + ' (' + fq(cq) + ') but no open BC PO line for this PO and item; check if received or closed' }); return; }
+        const bq = bl.reduce((a,l) => a + l.qty, 0), dated = bl.filter(l => l.date), bd = dated.length ? dated.reduce((a,l) => l.date < a ? l.date : a, dated[0].date) : null, locs = [...new Set(bl.map(l => l.loc))].sort(), msg = [];
+        if (hasLoc && !(locs.length === 1 && locs[0] === 'AT_SEA')) msg.push('set location to AT_SEA (shipped)');
+        if (bd && Math.abs(Math.round((bd - eta) / 864e5)) > 7) msg.push('change expected receipt from ' + fd(bd) + ' to about ' + fd(eta));
+        if (!bl.some(l => cl.some(c => c.line === l.line))) msg.push('packing list line no. does not match BC; match by PO and item');
+        if (cq > bq + 0.5) msg.push('container qty ' + fq(cq) + ' is more than BC outstanding ' + fq(bq));
+        else if (bq - cq > 0.5) msg.push('BC outstanding ' + fq(bq) + '; ' + fq(bq - cq) + ' not on these containers');
+        if (msg.length) upd.push({ item: it, po, loc: locs.join(', '), bcQty: bq, bcDate: bd, facPending: null, ship: cl[0].shipped, arr: eta, off: bd ? Math.round((bd - eta) / 864e5) : null, msg: 'On container ' + conts + ' (' + fq(cq) + '): ' + msg.join('; ') });
+      });
+      if (facLoaded) Object.keys(bcLines).forEach(it => bcLines[it].forEach(l => {
+        if (!isChina(l, it) || facK[l.doc + '|' + it] || packK[l.doc + '|' + it]) return;
+        if (l.loc === 'AT_SEA' && l.date && l.date >= today) return;
+        const msg = l.loc === 'AT_SEA' ? 'On the water per BC but expected receipt has passed; update ETA or receive it'
+          : (+l.doc > maxFacPO ? 'Newer than the factory list; confirm the factory has this PO' : 'Not on the factory open list. If shipped, move to AT_SEA with the ETA; if cancelled, close the line');
+        upd.push({ item: it, po: l.doc, loc: l.loc, bcQty: l.qty, bcDate: l.date, facPending: null, ship: null, arr: null, off: null, msg });
+      }));
+    }
+    return { items, upd, facLoaded, packLoaded: !!(pack && pack.length), hasVendor, hasLoc, chinaVendors: [...chinaV], facLines: (fac || []).length, packLines: (pack || []).length };
+  }
+
+  // One plain-words action per item on the Run-out Plan.
+  function planFor(i, conf, unconf, flags, soTot, P, today, sup) {
+    const fd = d => d ? d.toLocaleString('en-US', { month:'short' }) + ' ' + d.getDate() : '';
+    const fq = q => Math.round(q).toLocaleString('en-US');
+    const adu = i.adu || 0, newPO = addDays(today, P.lt + P.shutDelay), T = P.transit;
+    const ipc = Math.max(i.onHand, 0) + conf.reduce((a,c) => a + c.qty, 0) - soTot;
+    const belowRop = adu > 0 && ipc < adu * (P.lt + P.ss);
+    const unq = unconf.reduce((a,u) => a + u.qty, 0);
+    const also = [];
+    if (unconf.length) also.push('Confirm with factory: ' + unconf.map(u => 'PO ' + u.po + ' ' + fq(u.qty) + ' (' + u.why + ')').join('; '));
+    flags.forEach(f => also.push(f));
+    const out = { nxt: null, uncDays: 0, gap: 0, action: '', orderBy: null };
+    if (i.projDay === null) {
+      out.nxt = conf[0] || null;
+      out.action = conf.some(c => c.src === 'factory' || c.src === 'factory-noBC' || c.src === 'container') ? 'Covered by supply schedule; update BC receipt dates' : 'Covered; no action';
+      if (belowRop) also.push('Below reorder point even with open POs; plan next order');
+    } else {
+      const rd = addDays(today, i.projDay), after = conf.filter(c => c.date > rd), nxt = after[0] || null;
+      out.nxt = nxt;
+      if (nxt) {
+        out.uncDays = Math.round((nxt.date - rd) / 864e5);
+        if (nxt.src === 'bc') out.action = 'Pull in PO ' + nxt.po + ' from ' + fd(nxt.date) + ' to before ' + fd(rd);
+        else if (nxt.src === 'water' || nxt.src === 'container') out.action = 'On the water (PO ' + nxt.po + ', ' + (nxt.src === 'container' ? 'ETA' : 'due') + ' ' + fd(nxt.date) + ') but lands after run-out: air the gap; prioritize customers until it lands';
+        else {
+          const needShip = addDays(rd, -T);
+          if (nxt.late) out.action = 'Factory is late on PO ' + nxt.po + ' (was due ' + fd(nxt.ship) + '): ship now, air the gap; prioritize customers until it lands';
+          else if (needShip >= today) out.action = 'Ask factory to ship PO ' + nxt.po + ' by ' + fd(needShip) + ' (now ' + fd(nxt.ship) + ')';
+          else out.action = 'Too late for ocean: air part of PO ' + nxt.po + ' (ships ' + fd(nxt.ship) + '); prioritize customers until it lands';
+        }
+      } else {
+        out.uncDays = Math.max(0, Math.round((newPO - rd) / 864e5));
+        const ob = addDays(rd, -(P.lt + P.shutDelay));
+        if (unq > 0) out.action = 'Confirm PO status with factory first (' + fq(unq) + ' in BC not on factory open list); if not coming, order now with air';
+        else if (ob >= today) { out.action = ob.getTime() === today.getTime() ? 'Place new order today' : 'Place new order by ' + fd(ob); out.orderBy = ob; out.uncDays = 0; }
+        else out.action = 'Too late: order now with air or partial air; prioritize customers until it lands';
+      }
+      out.gap = out.uncDays > 0 ? Math.ceil(Math.round(adu * out.uncDays * 1e6) / 1e6) : 0;
+      if (belowRop && !/^(Place new order|Too late: order now|Confirm PO)/.test(out.action)) also.push('Below reorder point even with open POs; place next order now');
+    }
+    out.also = also.join('; ');
+    return out;
+  }
+
+  // params: { lt, ss, cycle, imminent, activeDays, fadingDays, pct, transit, contEta, shutDelay, shutDate }
+  function score(master, aduP, newP, params, now, salesP, purchP, supplyIn, prevPlan) {
     const P = params;
     const rop = P.lt + P.ss;
     const max = rop + P.cycle;
@@ -499,6 +745,7 @@ const SGEngine = (function() {
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const newSet = newP ? newP.set : new Set();
     const items = [];
+    const sup = supplyIn && (supplyIn.fac.length || supplyIn.pack.length) ? buildSupply(purchP, supplyIn.fac, supplyIn.pack, { transit: P.transit, contEta: P.contEta ? toDate(P.contEta) : null, today }) : null;
     const st = { notFound:0, presentNoLastSale:0, newNotInMaster:0, newWithDemand:0,
       soUndated:0, soUndatedQty:0, soLinesOver:0, poMismatch:0, pastDuePoLines:0, pastDuePoQty:0, pastDuePoItems:0 };
     const horizon = rop;
@@ -528,7 +775,7 @@ const SGEngine = (function() {
         ls.forEach(l => { tot += l.qty; const od = l.date ? dayOf(l.date) : -1; soEv.push({ day: Math.max(0, od), qty: l.qty, late: od < 0, date: l.date, doc: l.doc, cust: l.cust }); });
         if (so > tot + 0.0001) { soEv.push({ day:0, qty: so - tot, late:false, date:null, doc:'(SO qty in Items view, no matching line)', cust:'' }); st.soUndated++; st.soUndatedQty += so - tot; }
         else if (tot > so + 0.0001) st.soLinesOver++;
-      } else if (so > 0) soEv.push({ day:0, qty: so, late:false, date:null, doc:'(open SO — no Sales Lines file)', cust:'' });
+      } else if (so > 0) soEv.push({ day:0, qty: so, late:false, date:null, doc:'(open SO, no Sales Lines file)', cust:'' });
       if (purchP) {
         const lp = purchP.map[m.itemNo] || [];
         let tot = 0;
@@ -542,7 +789,13 @@ const SGEngine = (function() {
         if (pastDuePo > 0) { st.pastDuePoItems++; st.pastDuePoQty += pastDuePo; }
       }
       soEv.sort((a,b) => a.day - b.day); poEv.sort((a,b) => a.day - b.day);
-      const proj = (adu || soEv.length) ? project(oh, adu, soEv, poEv, horizon) : null;
+      const projBC = (adu || soEv.length) ? project(oh, adu, soEv, poEv, horizon) : null;
+      const S = sup ? (sup.items[m.itemNo] || { conf: [], unconf: [], flags: [], facPending: 0 }) : null;
+      let conf, unconf = [], flags = [];
+      if (S) { conf = S.conf; unconf = S.unconf; flags = S.flags; }
+      else { conf = (purchP ? (purchP.map[m.itemNo] || []) : []).filter(l => l.date && dayOf(l.date) >= 0).map(l => ({ date: new Date(l.date.getFullYear(), l.date.getMonth(), l.date.getDate()), qty: l.qty, po: l.doc, ship: null, late: false, note: '', src: 'bc' })).sort((a,b) => a.date - b.date);
+             unconf = (purchP ? (purchP.map[m.itemNo] || []) : []).filter(l => !l.date || dayOf(l.date) < 0).map(l => ({ po: l.doc, qty: l.qty, why: 'past due in BC' })); }
+      const proj = S ? ((adu || soEv.length) ? project(oh, adu, soEv, conf.map(c => ({ day: Math.max(0, dayOf(c.date)), qty: c.qty })).sort((a,b) => a.day - b.day), horizon) : null) : projBC;
       const projDay = proj ? proj.day : null;
       const datedSO = soEv.filter(e => e.date);
       const nextSODate = datedSO.length ? datedSO.reduce((a,e) => e.date < a ? e.date : a, datedSO[0].date) : null;
@@ -602,13 +855,14 @@ const SGEngine = (function() {
         outNow: oh <= 0,
         nextReceipt, pastDuePo,
         nextSODate,
+        projDayBC: oh > 0 ? (projBC ? projBC.day : null) : null, _conf: conf, _unconf: unconf, _flags: flags, _soTot: soEv.reduce((a,e) => a + e.qty, 0), facPending: S ? S.facPending : 0,
         roDriver: proj ? proj.driver : '',
         roSOQty: proj ? proj.soQtyDue : null,
-        roSO: proj && proj.drivingSO ? (proj.drivingSO.doc + (proj.drivingSO.cust ? ' / ' + proj.drivingSO.cust : '') + ' — ' + Math.round(proj.drivingSO.qty).toLocaleString('en-US') + (proj.drivingSO.date ? ' due ' + proj.drivingSO.date.getFullYear() + '-' + String(proj.drivingSO.date.getMonth()+1).padStart(2,'0') + '-' + String(proj.drivingSO.date.getDate()).padStart(2,'0') : '')) : ''
+        roSO: proj && proj.drivingSO ? (proj.drivingSO.doc + (proj.drivingSO.cust ? ' / ' + proj.drivingSO.cust : '') + ', ' + Math.round(proj.drivingSO.qty).toLocaleString('en-US') + (proj.drivingSO.date ? ' due ' + proj.drivingSO.date.getFullYear() + '-' + String(proj.drivingSO.date.getMonth()+1).padStart(2,'0') + '-' + String(proj.drivingSO.date.getDate()).padStart(2,'0') : '')) : ''
       });
     });
 
-    // Velocity class (A/B/C) — cumulative share of daily revenue (ADU × ASP), items with a demand signal only.
+    // Velocity class (A/B/C); cumulative share of daily revenue (ADU × ASP), items with a demand signal only.
     // A = top 80%, B = next 15%, C = last 5%. Items with ADU but no ASP fall to C.
     // If the ADU export has no ASP column at all, falls back to units (ADU) so classes still exist.
     st.velBasis = aduP.hasAsp ? 'revenue' : 'units';
@@ -620,6 +874,19 @@ const SGEngine = (function() {
     ranked.forEach(i => { cum += velVal(i); const sh = cum / tot; i.vel = sh <= 0.80 ? 'A' : (sh <= 0.95 ? 'B' : 'C'); });
     withAdu.forEach(i => { if (!i.vel) i.vel = 'C'; });
     st.velNoAsp = withAdu.length - ranked.length;
+
+    // ---- Run-out Plan: stock on hand, run-out within the horizon (corrected or per BC) ----
+    const plan = [];
+    items.forEach(i => {
+      if (!(i.onHand > 0) || (i.projDay === null && i.projDayBC === null)) return;
+      const pl = planFor(i, i._conf, i._unconf, i._flags, i._soTot, P, today, sup);
+      const d = i.projDay;
+      const win = d === null ? 'Covered' : (d === 0 ? '0 | Out today' : d <= 30 ? '1 | 1-30 days' : d <= 60 ? '2 | 31-60 days' : d <= 90 ? '3 | 61-90 days' : d <= 120 ? '4 | 91-120 days' : d <= 150 ? '5 | 121-150 days' : '6 | 151+ days');
+      const prev = prevPlan ? prevPlan.map[i.itemNo] : null;
+      plan.push(Object.assign(pl, { item: i, window: win, flaggedSince: prev ? (prev.since || prevPlan.date) : today, repeat: !!prev }));
+    });
+    plan.sort((a,b) => (a.item.projDay === null ? 1e9 : a.item.projDay) - (b.item.projDay === null ? 1e9 : b.item.projDay) || String(a.item.itemNo).localeCompare(String(b.item.itemNo)));
+    st.plan = plan.length;
 
     if (newP) {
       const masterKeys = new Set(Object.keys(master));
@@ -646,10 +913,10 @@ const SGEngine = (function() {
 
     st.horizon = horizon;
     st.hasSales = !!salesP; st.hasPurch = !!purchP;
-    return { items, counts, bucketCounts, stats: st, rop, max };
+    return { items, counts, bucketCounts, stats: st, rop, max, plan, sup };
   }
 
-  return { LABELS, LABEL_ORDER, BUCKETS, detectRole, parseItems, parseAdu, parseNew, parseLines, project, score, toDate };
+  return { LABELS, LABEL_ORDER, BUCKETS, detectRole, parseItems, parseAdu, parseNew, parseLines, parseFactory, parsePacking, buildSupply, planFor, project, score, toDate };
 })();
 if (typeof module !== 'undefined') module.exports = SGEngine;
 </script>
@@ -657,9 +924,13 @@ if (typeof module !== 'undefined') module.exports = SGEngine;
 <script id="sg-ui">
 const SGX = (function() {
   const E = SGEngine;
-  const P = { lt:90, ss:30, cycle:60, imminent:14, activeDays:90, fadingDays:180, pct:0 };
-  let loaded = { items:null, adu:null, newitems:null, sales:null, purch:null };
-  let parsed = { master:null, adu:null, newp:null, sales:null, purch:null, itemsExcluded:0, itemsDup:0 };
+  const CNY = ['2027-02-06','2028-01-26','2029-02-13','2030-02-03','2031-01-23'];
+  const nextCNY = () => { const t = ymdNow(); return CNY.find(d => d >= t) || ''; };
+  function ymdNow() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+  const P = { lt:90, ss:30, cycle:60, imminent:14, activeDays:90, fadingDays:180, pct:0, transit:35, contEta:'', shutDelay:21, shutDate:'' };
+  let loaded = { items:null, adu:null, newitems:null, sales:null, purch:null, factory:[], packing:[], prevplan:null };
+  let parsed = { master:null, adu:null, newp:null, sales:null, purch:null, fac:null, pack:null, prev:null, itemsExcluded:0, itemsDup:0 };
+  let viewMode = 'plan', planFilter = 'ALL';
   let result = null;
   let activeBucket = 'ALL', activeLabel = 'ALL';
   let sortState = { key:null, dir:'desc' };
@@ -667,11 +938,11 @@ const SGX = (function() {
   const $ = id => document.getElementById(id);
   function esc(s) { if (s === null || s === undefined) return ''; return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
   function fmt(n, dp) {
-    if (n === null || n === undefined || isNaN(n)) return '—';
+    if (n === null || n === undefined || isNaN(n)) return '-';
     const d = dp === undefined ? (Math.abs(n) < 10 && n % 1 !== 0 ? 2 : 0) : dp;
     return n.toLocaleString('en-US', { minimumFractionDigits:0, maximumFractionDigits:d });
   }
-  function fmtMoney(n) { return n === null || n === undefined ? '—' : '$' + n.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}); }
+  function fmtMoney(n) { return n === null || n === undefined ? '-' : '$' + n.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}); }
   function ymd(d) { if (!d) return ''; return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
 
   // ---------- Landing: required planning targets ----------
@@ -685,18 +956,25 @@ const SGX = (function() {
   function refreshLock() {
     const v = targetsValid();
     dz.classList.toggle('locked', !v.ok);
-    inLT.classList.toggle('bad', inLT.value !== '' && !v.okLT);
-    inSS.classList.toggle('bad', inSS.value !== '' && !v.okSS);
-    $('dropTitle').textContent = v.ok ? 'Step 2 — Drop your exports here (or click)' : 'Step 2 — Enter Lead Time and Safety Stock first';
+    const pb = $('paramBox'), flagged = pb.classList.contains('need');
+    inLT.classList.toggle('bad', (inLT.value !== '' || flagged) && !v.okLT); inLT.classList.toggle('good', v.okLT);
+    inSS.classList.toggle('bad', (inSS.value !== '' || flagged) && !v.okSS); inSS.classList.toggle('good', v.okSS);
+    pb.classList.toggle('ok', v.ok); if (v.ok) pb.classList.remove('need');
+    $('dropTitle').textContent = v.ok ? 'Step 2: Drop your exports here (or click)' : 'Step 2: Enter Lead Time and Safety Stock first';
   }
   [inLT, inSS].forEach(el => el.addEventListener('input', refreshLock));
+  function needTargets() {
+    const pb = $('paramBox'); pb.classList.remove('need'); void pb.offsetWidth; pb.classList.add('need');
+    refreshLock(); pb.scrollIntoView({ behavior:'smooth', block:'center' });
+    (targetsValid().okLT ? inSS : inLT).focus();
+  }
   $('paramBox').addEventListener('click', e => e.stopPropagation());
-  dz.addEventListener('click', () => { if (targetsValid().ok) $('fileInput').click(); else inLT.value === '' ? inLT.focus() : inSS.focus(); });
+  dz.addEventListener('click', () => { if (targetsValid().ok) $('fileInput').click(); else needTargets(); });
   dz.addEventListener('dragover', e => { e.preventDefault(); if (targetsValid().ok) dz.classList.add('drag'); });
   dz.addEventListener('dragleave', () => dz.classList.remove('drag'));
   dz.addEventListener('drop', e => {
     e.preventDefault(); dz.classList.remove('drag');
-    if (!targetsValid().ok) { sb('err', '✗ Enter Lead Time and Safety Stock (calendar days) before dropping files.', false); return; }
+    if (!targetsValid().ok) { needTargets(); return; }
     loadFiles(e.dataTransfer.files);
   });
   $('fileInput').addEventListener('change', e => { if (e.target.files.length) loadFiles(e.target.files); });
@@ -725,6 +1003,15 @@ const SGX = (function() {
     $('ctlDerived').innerHTML = 'Reorder point <strong>' + (P.lt + P.ss) + ' d</strong> · Max <strong>' + (P.lt + P.ss + P.cycle) + ' d</strong> · Critical below <strong>' + P.lt + ' d</strong> · Runs Out window ≤ <strong>' + P.imminent + ' d</strong> projected · Stockout Active ≤ <strong>' + P.activeDays + ' d</strong>, Fading ≤ <strong>' + P.fadingDays + ' d</strong>, Lapsed beyond';
   }
 
+  // ---------- Supply settings ----------
+  function syncSupplyInputs() {
+    if (!P.shutDate) P.shutDate = nextCNY();
+    $('inTransit').value = P.transit; $('inContEta').value = P.contEta; $('inShutDelay').value = P.shutDelay; $('inShutDate').value = P.shutDate;
+  }
+  [['inTransit','transit',true],['inContEta','contEta',false],['inShutDelay','shutDelay',true],['inShutDate','shutDate',false]].forEach(([id, key, isNum]) => {
+    $(id).addEventListener('change', e => { const v = e.target.value; P[key] = isNum ? Math.max(0, Math.round(+v || 0)) : v; clearTimeout(rescoreT); rescoreT = setTimeout(rescore, 100); });
+  });
+
   // ---------- Sorting / scroll sync ----------
   const scrollTopOuter = $('scrollTopOuter');
   let syncing = false;
@@ -743,7 +1030,7 @@ const SGX = (function() {
       reader.onload = e => {
         try {
           const wb = isCsv ? XLSX.read(e.target.result, { type:'string', raw:true }) : XLSX.read(new Uint8Array(e.target.result), { type:'array' });
-          resolve(wb.SheetNames.map(name => ({ file:file.name, name, rows: XLSX.utils.sheet_to_json(wb.Sheets[name], { raw:true, defval:'' }) })));
+          resolve(wb.SheetNames.map(name => ({ file:file.name, name, rows: XLSX.utils.sheet_to_json(wb.Sheets[name], { raw:true, defval:'' }), aoa: XLSX.utils.sheet_to_json(wb.Sheets[name], { header:1, raw:true, defval:'' }) })));
         } catch(err) { reject(err); }
       };
       reader.onerror = () => reject(new Error('Could not read ' + file.name));
@@ -752,32 +1039,68 @@ const SGX = (function() {
   }
 
   const ROLE_KEYS = ['items','adu','newitems','sales','purch'];
-  const ROLE_NAMES = { items:'Items', adu:'ADU', newitems:'Zero Shipped', sales:'Sales Lines', purch:'Purchase Lines' };
+  const ROLE_NAMES = { items:'Items', adu:'ADU', newitems:'Zero Shipped', sales:'Sales Lines', purch:'Purchase Lines', factory:'Factory schedule', packing:'Packing lists', prevplan:'Previous StockGard export' };
+  // Finds the header row when it is not the first row (packing lists, earlier exports with title rows).
+  function sheetRole(s) {
+    let role = E.detectRole(s.rows);
+    if (role) return role;
+    for (let i = 0; i < Math.min(15, s.aoa.length); i++) {
+      const hdr = s.aoa[i].map(v => String(v).trim());
+      if (hdr.filter(Boolean).length < 3) continue;
+      const rows = s.aoa.slice(i + 1).filter(r => r.some(v => v !== '')).map(r => { const o = {}; hdr.forEach((h, j) => { if (h) o[h] = r[j] === undefined ? '' : r[j]; }); return o; });
+      role = E.detectRole(rows);
+      if (role) { s.rows = rows; return role; }
+    }
+    return null;
+  }
+  function markLoaded() {
+    document.querySelectorAll('.ctag[data-role]').forEach(t => {
+      const r = t.dataset.role, v = loaded[r];
+      let names = '';
+      if (Array.isArray(v)) names = [...new Set(v.map(x => x.file))].join(', ');
+      else if (v) names = v.file;
+      t.classList.toggle('ok', !!names);
+      $('cf_' + r).textContent = names ? 'Loaded: ' + names : '';
+    });
+  }
   function loadFiles(fileList) {
-    const files = Array.from(fileList).filter(f => /\.(xlsx|csv)$/i.test(f.name));
+    const files = Array.from(fileList).filter(f => /\.(xlsx|xls|csv)$/i.test(f.name));
     $('fileInput').value = ''; $('fileInput2').value = '';
-    if (!files.length) { sb('err', '✗ No .xlsx or .csv files found in the drop.', true); return; }
+    if (!files.length) { sb('err', '✗ No .xlsx, .xls or .csv files found in the drop.', true); return; }
     window._sgxStart = Date.now();
     startTicker('Reading ' + files.map(f => f.name).join(' + '));
     Promise.all(files.map(readFileAsSheetRows)).then(sets => {
       stopTicker();
       const got = [];
-      sets.flat().forEach(s => {
-        const role = E.detectRole(s.rows);
-        if (role && !got.some(g => g.role === role)) { loaded[role] = s; got.push({ role, file:s.file }); }
+      sets.forEach(fileSheets => {
+        const roles = fileSheets.map(s => ({ s, role: sheetRole(s) }));
+        const prev = roles.find(x => x.role === 'prevplan');
+        if (prev) { loaded.prevplan = prev.s; got.push({ role:'prevplan', file:prev.s.file }); return; }  // an earlier export: use only its plan tab
+        roles.forEach(({ s, role }) => {
+          if (!role) return;
+          if (role === 'factory' || role === 'packing') {
+            const key = role === 'factory' ? 'factory' : 'packing';
+            loaded[key] = loaded[key].filter(x => !(x.file === s.file && x.name === s.name)).concat([s]);
+            got.push({ role, file:s.file }); return;
+          }
+          if (!got.some(g => g.role === role)) { loaded[role] = s; got.push({ role, file:s.file }); }
+        });
       });
-      if (!got.length) { sb('err', '✗ Could not recognize any file by its column headers. Items needs No. / Quantity on Hand; ADU needs Planning ADU; Zero Shipped needs Customer First Activity; Sales Lines need Shipment Date; Purchase Lines need Expected Receipt Date.', true); return; }
+      markLoaded();
+      if (!got.length) { sb('err', '✗ Could not recognize any file by its column headers. Items needs No. / Quantity on Hand; ADU needs Planning ADU; Zero Shipped needs Customer First Activity; Sales Lines need Shipment Date; Purchase Lines need Expected Receipt Date; factory schedule needs PN and Expecting ship date; packing lists need PO No. and Container No.', true); return; }
       if (!(loaded.items && loaded.adu)) {
         const have = ROLE_KEYS.filter(r => loaded[r]).map(r => ROLE_NAMES[r]).join(' + ');
         const need = !loaded.items ? 'Items' : 'ADU';
-        sb('wait', '✓ Got ' + have + ' — now drop the ' + need + ' file to continue.', true);
+        sb('wait', '✓ Got ' + have + '; now drop the ' + need + ' file to continue.', true);
         return;
       }
-      const missingOpt = ['newitems','sales','purch'].filter(r => !loaded[r]);
+      const OPT = ['newitems','sales','purch','factory','packing','prevplan'];
+      const isIn = r => Array.isArray(loaded[r]) ? loaded[r].length > 0 : !!loaded[r];
+      const missingOpt = OPT.filter(r => !isIn(r));
       if (!result && missingOpt.length) {
-        // Mandatory pair is in, some optional files aren't — wait for the user instead of auto-running.
-        const haveOpt = ['newitems','sales','purch'].filter(r => loaded[r]).map(r => ROLE_NAMES[r]);
-        sb('wait', '✓ Items + ADU' + (haveOpt.length ? ' + ' + haveOpt.join(' + ') : '') + ' loaded. Optional files not yet dropped: <strong>' + missingOpt.map(r => ROLE_NAMES[r]).join(', ') + '</strong>. Drop them now, or <button class="btn btn-primary" id="runNowBtn" style="margin-left:6px;padding:5px 14px">▶ Run now</button>', true);
+        // Mandatory pair is in, some optional files aren't; wait for the user instead of auto-running.
+        const haveOpt = OPT.filter(isIn).map(r => ROLE_NAMES[r]);
+        sb('wait', '<strong>Items + ADU' + (haveOpt.length ? ' + ' + haveOpt.join(' + ') : '') + ' loaded.</strong> Still optional: ' + missingOpt.map(r => ROLE_NAMES[r]).join(', ') + '. Drop more files or run now.', true, '<button class="btn btn-gold" id="runNowBtn">▶ Run now</button>');
         $('runNowBtn').addEventListener('click', runAnalysis);
         return;
       }
@@ -789,7 +1112,7 @@ const SGX = (function() {
     if (!(loaded.items && loaded.adu)) return;
     if (!result) { // first run: take landing targets
       const v = targetsValid();
-      if (!v.ok) { sb('err', '✗ Enter Lead Time and Safety Stock (calendar days) before running.', true); return; }
+      if (!v.ok) { $('hero').classList.remove('compact'); needTargets(); return; }
       P.lt = Math.round(v.lt); P.ss = Math.round(v.ss);
     }
     startTicker('Scoring');
@@ -805,17 +1128,28 @@ const SGX = (function() {
     parsed.newp = loaded.newitems ? E.parseNew(loaded.newitems.rows) : null;
     parsed.sales = loaded.sales ? E.parseLines(loaded.sales.rows, 'sales') : null;
     parsed.purch = loaded.purch ? E.parseLines(loaded.purch.rows, 'purch') : null;
+    parsed.fac = loaded.factory.length ? E.parseFactory(loaded.factory) : [];
+    parsed.pack = loaded.packing.length ? E.parsePacking(loaded.packing) : [];
+    parsed.prev = null;
+    if (loaded.prevplan) {
+      const m = String(loaded.prevplan.file).match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+      const pdate = m ? new Date(+m[1], +m[2] - 1, +m[3]) : null, map = {};
+      loaded.prevplan.rows.forEach(r => { const k = String(r['Item No.'] || '').trim(); if (k) map[k] = { since: E.toDate(r['Flagged since'] || '') }; });
+      parsed.prev = { map, date: pdate || new Date(), file: loaded.prevplan.file };
+    }
+    syncSupplyInputs();
     syncSliderLabels();
     rescore();
     const n = Object.keys(parsed.master).length;
     const elapsed = ((Date.now() - (window._sgxStart || Date.now())) / 1000).toFixed(1);
-    sb('ok', '✓ Scored ' + n.toLocaleString() + ' items in ' + elapsed + 's · Items: ' + esc(loaded.items.file) + ' · ADU: ' + esc(loaded.adu.file) + ['newitems','sales','purch'].map(r => loaded[r] ? ' · ' + ROLE_NAMES[r] + ': ' + esc(loaded[r].file) : ' · no ' + ROLE_NAMES[r]).join(''), true);
+    sb('ok', '✓ Scored ' + n.toLocaleString() + ' items in ' + elapsed + 's · Items: ' + esc(loaded.items.file) + ' · ADU: ' + esc(loaded.adu.file) + ['newitems','sales','purch'].map(r => loaded[r] ? ' · ' + ROLE_NAMES[r] + ': ' + esc(loaded[r].file) : ' · no ' + ROLE_NAMES[r]).join('') + (loaded.factory.length ? ' · Factory schedule: ' + esc(loaded.factory[0].file) : '') + (loaded.packing.length ? ' · Packing lists: ' + new Set(loaded.packing.map(p => p.file)).size : '') + (loaded.prevplan ? ' · Previous export: ' + esc(loaded.prevplan.file) : ''), true);
     setTimeout(() => $('results').scrollIntoView({ behavior:'smooth', block:'start' }), 150);
   }
 
   function rescore() {
     if (!parsed.master) return;
-    result = E.score(parsed.master, parsed.adu, parsed.newp, P, new Date(), parsed.sales, parsed.purch);
+    result = E.score(parsed.master, parsed.adu, parsed.newp, P, new Date(), parsed.sales, parsed.purch, { fac: parsed.fac || [], pack: parsed.pack || [] }, parsed.prev);
+    if (!result.plan.length && viewMode === 'plan') viewMode = 'queue';
     render();
   }
 
@@ -830,29 +1164,41 @@ const SGX = (function() {
 
     // data-quality banner
     const a = parsed.adu, msgs = [];
-    if (stats.notFound) msgs.push('⚠️ <strong>' + stats.notFound + '</strong> items in the Items export have no row in the ADU export — treated as no sales on record.');
-    if (a.blankKeys || a.dupKeys) msgs.push('🔧 ADU export: <strong>' + a.blankKeys + '</strong> blank item keys (' + a.blankKeysWithSales + ' carry sales that cannot be matched — part number is in the description), <strong>' + a.dupKeys + '</strong> duplicate keys (first used).');
+    if (stats.notFound) msgs.push('⚠️ <strong>' + stats.notFound + '</strong> items in the Items export have no row in the ADU export; treated as no sales on record.');
+    if (a.blankKeys || a.dupKeys) msgs.push('🔧 ADU export: <strong>' + a.blankKeys + '</strong> blank item keys (' + a.blankKeysWithSales + ' carry sales that cannot be matched; part number is in the description), <strong>' + a.dupKeys + '</strong> duplicate keys (first used).');
     if (parsed.itemsExcluded) msgs.push('🚫 <strong>' + parsed.itemsExcluded + '</strong> sample placeholder item(s) (SAMPLE / FACTORY SAMPLES) excluded from scoring.');
-    if (!a.hasLastSale) msgs.push('📅 No <strong>Last Sale Date</strong> column — stockouts cannot be split by recency; all show as Stockout – Active.');
-    if (stats.presentNoLastSale) msgs.push('📅 <strong>' + stats.presentNoLastSale + '</strong> stocked-out items have ADU but no Last Sale Date — placed in Stockout – Lapsed.');
-    if (!a.hasAsp) msgs.push('💲 No <strong>Effective Sale Price / Unit</strong> column — revenue exposure shows "—" and velocity falls back to units (ADU).');
-    else if (stats.velNoAsp) msgs.push('💲 <strong>' + stats.velNoAsp + '</strong> items have ADU but no sale price — velocity class set to C.');
+    if (!a.hasLastSale) msgs.push('📅 No <strong>Last Sale Date</strong> column; stockouts cannot be split by recency; all show as Stockout - Active.');
+    if (stats.presentNoLastSale) msgs.push('📅 <strong>' + stats.presentNoLastSale + '</strong> stocked-out items have ADU but no Last Sale Date; placed in Stockout - Lapsed.');
+    if (!a.hasAsp) msgs.push('💲 No <strong>Effective Sale Price / Unit</strong> column; revenue exposure shows "-" and velocity falls back to units (ADU).');
+    else if (stats.velNoAsp) msgs.push('💲 <strong>' + stats.velNoAsp + '</strong> items have ADU but no sale price; velocity class set to C.');
     if (parsed.newp) {
       const np = parsed.newp;
-      msgs.push('🆕 Zero Shipped file: ' + np.rows + ' rows → ' + np.unique + ' unique items' + (np.samples ? ' (' + np.samples + ' sample rows ignored)' : '') + '. Only items with no demand signal become New – Awaiting First Ship; ' + stats.newWithDemand + ' already sell to other customers and are scored normally' + (stats.newNotInMaster ? '; ' + stats.newNotInMaster + ' not in the Items export' : '') + '.');
+      msgs.push('🆕 Zero Shipped file: ' + np.rows + ' rows → ' + np.unique + ' unique items' + (np.samples ? ' (' + np.samples + ' sample rows ignored)' : '') + '. Only items with no demand signal become New - Awaiting First Ship; ' + stats.newWithDemand + ' already sell to other customers and are scored normally' + (stats.newNotInMaster ? '; ' + stats.newNotInMaster + ' not in the Items export' : '') + '.');
     } else {
-      msgs.push('🆕 No Zero Shipped file loaded — new items with no sales yet are counted as Obsolete. Use “Add / replace optional files” to separate them.');
+      msgs.push('🆕 No Zero Shipped file loaded; new items with no sales yet are counted as Obsolete. Use “Add / replace optional files” to separate them.');
     }
     if (parsed.sales) {
       const L = parsed.sales;
       msgs.push('📦 Sales Lines: ' + L.kept.toLocaleString() + ' open order lines used (' + esc(L.rule) + '); ' + L.excluded + ' open lines on ' + L.excludedDocs + ' other documents left out (blanket / return / credit). Late lines count as due today. ' + stats.soUndated + ' items have Items-view SO qty not found in the lines (treated as due today); ' + stats.soLinesOver + ' have more in the lines than the Items view (lines used).');
-    } else msgs.push('📦 No Sales Lines file — all open SO qty is treated as due today when projecting run-out dates.');
+    } else msgs.push('📦 No Sales Lines file; all open SO qty is treated as due today when projecting run-out dates.');
     if (parsed.purch) {
       const L = parsed.purch;
-      msgs.push('🚚 Purchase Lines: ' + L.kept.toLocaleString() + ' open order lines used (' + esc(L.rule) + '); ' + L.excluded + ' lines on ' + L.excludedDocs + ' other documents left out. <strong>' + stats.pastDuePoLines + '</strong> PO lines (' + Math.round(stats.pastDuePoQty).toLocaleString() + ' units, ' + stats.pastDuePoItems + ' items) are past their Expected Receipt Date — left out of the projection; confirm dates. ' + stats.poMismatch + ' items where line totals differ from the Items view.');
-    } else msgs.push('🚚 No Purchase Lines file — run-out dates ignore incoming POs (dates may be earlier than reality).');
+      msgs.push('🚚 Purchase Lines: ' + L.kept.toLocaleString() + ' open order lines used (' + esc(L.rule) + '); ' + L.excluded + ' lines on ' + L.excludedDocs + ' other documents left out. <strong>' + stats.pastDuePoLines + '</strong> PO lines (' + Math.round(stats.pastDuePoQty).toLocaleString() + ' units, ' + stats.pastDuePoItems + ' items) are past their Expected Receipt Date; left out of the projection; confirm dates. ' + stats.poMismatch + ' items where line totals differ from the Items view.');
+    } else msgs.push('🚚 No Purchase Lines file; run-out dates ignore incoming POs (dates may be earlier than reality).');
+    if (result.sup) {
+      const S = result.sup;
+      msgs.push('🏭 Supply overlay: ' + (S.facLoaded ? S.facLines.toLocaleString() + ' factory schedule lines' : 'no factory schedule') + ' · ' + (S.packLoaded ? S.packLines + ' packing list lines' : 'no packing lists') + '. China POs use container ETA, then factory ship date + ' + P.transit + ' days, then BC AT_SEA dates' + (S.chinaVendors.length ? ' (vendor ' + S.chinaVendors.join(', ') + ')' : '') + '. <strong>' + S.upd.length.toLocaleString() + '</strong> BC PO lines need updating (BC Updates tab in the export).' + (S.hasLoc ? '' : ' Purchase Lines have no Location Code: AT_SEA lines cannot be recognized.') + (S.hasVendor ? '' : ' Purchase Lines have no Buy-from Vendor No.: China POs are recognized by PO number only.'));
+    }
+    if (parsed.prev) msgs.push('🔁 Previous export ' + esc(parsed.prev.file) + ': ' + Object.keys(parsed.prev.map).length + ' items were on its Run-out Plan; ' + result.plan.filter(p => p.repeat).length + ' are still on it (marked, with their Flagged since date).');
     const gb = $('gapBanner');
-    if (msgs.length) { gb.classList.add('on'); gb.innerHTML = msgs.join('<br>'); } else gb.classList.remove('on');
+    if (msgs.length) {
+      const KEYS = [['⚠️','ADU match',1],['🔧','ADU export',1],['🚫','Samples',0],['📅','Last sale',1],['💲','Sale price',0],['🆕','New items',0],['📦','Sales lines',0],['🚚','Purchase lines',1],['🏭','Supply overlay',0],['🔁','Previous plan',0]];
+      const rows = msgs.map(m => { const k = KEYS.find(x => m.startsWith(x[0])) || ['', 'Note', 0]; let t = m.replace(k[0], '').trim().replace(/^(Sales Lines|Purchase Lines|Supply overlay|ADU export):\s*/i, ''); t = t.charAt(0).toUpperCase() + t.slice(1); return '<div class="gnote' + (k[2] ? ' warn' : '') + '"><span class="gk">' + k[1] + '</span><span>' + t + '</span></div>'; });
+      const closed = gb.classList.contains('closed');
+      gb.classList.add('on');
+      gb.innerHTML = '<div class="gap-head" id="gapHead">Data notes <span class="gcount">' + msgs.length + '</span><span class="gtoggle">' + (closed ? 'Show' : 'Hide') + '</span></div><div class="gap-list">' + rows.join('') + '</div>';
+      $('gapHead').addEventListener('click', () => { gb.classList.toggle('closed'); $('gapHead').querySelector('.gtoggle').textContent = gb.classList.contains('closed') ? 'Show' : 'Hide'; });
+    } else gb.classList.remove('on');
 
     // bucket cards
     const sub = {
@@ -866,25 +1212,76 @@ const SGX = (function() {
       '<div class="card ' + b.color + (activeBucket === b.key ? ' sel' : '') + '" data-b="' + b.key + '"><div class="num">' + bucketCounts[b.key].toLocaleString() + '</div><div class="lbl">' + b.name + '</div><div class="pct">' + sub[b.key] + '</div></div>'
     ).join('');
     $('summaryGrid').querySelectorAll('.card').forEach(c => c.addEventListener('click', () => { setBucket(activeBucket === c.dataset.b ? 'ALL' : c.dataset.b); }));
-    $('summaryGrid2').innerHTML = '<div class="card gray static"><div class="num" style="color:var(--red)">' + (a.hasAsp ? fmtMoney(stats.exTotal) : '—') + '</div>' +
-      '<div class="lbl">Excess above Max — ASP-based, not cost</div>' +
-      (a.hasAsp ? '<div class="pct" style="font-size:12px;color:#555;margin-top:6px">On hand <strong>' + fmtMoney(stats.exOH) + '</strong> · On order — push-out / cancel candidates <strong style="color:var(--red)">' + fmtMoney(stats.exPush) + '</strong> across <strong>' + stats.exPushItems.toLocaleString() + '</strong> items (' + fmtMoney(stats.exPushOverstock) + ' Overstock above Max, ' + fmtMoney(stats.exPushDead) + ' on Dead / Obsolete items)</div>' : '') +
-      '<div class="pct">Overstock counts only units above Max (' + result.max + ' d of ADU); Dead Inventory counts all units. Obsolete has no sale price, so its ' + Math.round(stats.obsoleteUnits).toLocaleString() + ' units add $0 here — understated. Full on-hand + PO value of the bucket: ' + (a.hasAsp ? fmtMoney(stats.excessRev) : '—') + '.</div></div>';
+    $('summaryGrid2').innerHTML = '<div class="card gray static"><div class="num" style="color:var(--red)">' + (a.hasAsp ? fmtMoney(stats.exTotal) : '-') + '</div>' +
+      '<div class="lbl">Excess above Max: ASP-based, not cost</div>' +
+      (a.hasAsp ? '<div class="pct" style="font-size:12px;color:#555;margin-top:6px">On hand <strong>' + fmtMoney(stats.exOH) + '</strong> · On order; push-out / cancel candidates <strong style="color:var(--red)">' + fmtMoney(stats.exPush) + '</strong> across <strong>' + stats.exPushItems.toLocaleString() + '</strong> items (' + fmtMoney(stats.exPushOverstock) + ' Overstock above Max, ' + fmtMoney(stats.exPushDead) + ' on Dead / Obsolete items)</div>' : '') +
+      '<div class="pct">Overstock counts only units above Max (' + result.max + ' d of ADU); Dead Inventory counts all units. Obsolete has no sale price, so its ' + Math.round(stats.obsoleteUnits).toLocaleString() + ' units add $0 here; understated. Full on-hand + PO value of the bucket: ' + (a.hasAsp ? fmtMoney(stats.excessRev) : '-') + '.</div></div>';
 
     // lapsed callout
     const lc = $('lapsedCallout');
     if (stats.lapsed) {
       lc.classList.add('on');
-      lc.innerHTML = '⚠️ <span><strong>' + stats.lapsed + ' stockouts with no sale in ' + P.fadingDays + '+ days</strong> — restock or retire. <strong>' + stats.lapsedAB + '</strong> are A/B velocity (highlighted).</span> <button class="btn btn-outline" id="lapsedBtn">Show them</button>';
+      lc.innerHTML = '⚠️ <span><strong>' + stats.lapsed + ' stockouts with no sale in ' + P.fadingDays + '+ days</strong>; restock or retire. <strong>' + stats.lapsedAB + '</strong> are A/B velocity (highlighted).</span> <button class="btn btn-outline" id="lapsedBtn">Show them</button>';
       $('lapsedBtn').addEventListener('click', () => { activeBucket = 'ACT'; activeLabel = 'SO_LAPSED'; sortState = { key:'adu', dir:'desc' }; render(); });
     } else lc.classList.remove('on');
 
     $('fnote').textContent = total.toLocaleString() + ' items · ROP ' + result.rop + ' d · Max ' + result.max + ' d';
+    $('viewTabs').innerHTML = '<button class="vtab' + (viewMode === 'plan' ? ' on' : '') + '" data-v="plan">Run-out Plan <span class="filter-count">' + result.plan.length.toLocaleString() + '</span></button><button class="vtab' + (viewMode === 'queue' ? ' on' : '') + '" data-v="queue">Health Queue <span class="filter-count">' + total.toLocaleString() + '</span></button>';
+    $('viewTabs').querySelectorAll('.vtab').forEach(b => b.addEventListener('click', () => { viewMode = b.dataset.v; render(); }));
+    if (viewMode === 'plan') { renderPlan(); return; }
+    $('planBanner').style.display = 'none'; $('bucketBar').style.display = 'flex';
     renderFilters();
     renderTable();
   }
 
   function setBucket(b) { activeBucket = b; activeLabel = 'ALL'; render(); }
+
+  // ---------- Run-out Plan ----------
+  const PLAN_CATS = [
+    ['TOO_LATE', 'Too late / air', a => /^(Too late|Factory is late|On the water)/.test(a), 'r'],
+    ['ASK', 'Ask factory', a => /^Ask factory/.test(a), 'a'],
+    ['CONFIRM', 'Confirm PO', a => /^Confirm/.test(a), 'a'],
+    ['ORDER', 'Place new order', a => /^Place new order/.test(a), 'a'],
+    ['PULL', 'Pull in PO', a => /^Pull in/.test(a), 'a'],
+    ['COVERED', 'Covered', a => /^Covered/.test(a), 'g']
+  ];
+  const planCat = a => PLAN_CATS.find(c => c[2](a)) || PLAN_CATS[PLAN_CATS.length - 1];
+  function md(d) { return d ? d.toLocaleString('en-US', { month:'short' }) + ' ' + d.getDate() + ', ' + d.getFullYear() : ''; }
+  function shutDays() { const d = E.toDate(P.shutDate); if (!d) return null; const t = new Date(); return Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(t.getFullYear(), t.getMonth(), t.getDate())) / 864e5); }
+  function renderPlan() {
+    const plan = result.plan, sd = shutDays();
+    const n = f => plan.filter(p => p.item.projDay !== null && f(p.item.projDay)).length;
+    const pb = $('planBanner'); pb.style.display = 'grid';
+    pb.innerHTML = '<div>Run out within 30 days<b>' + n(d => d <= 30) + '</b></div><div>Before shutdown' + (P.shutDate ? ' (' + esc(P.shutDate) + ')' : '') + '<b>' + (sd === null ? '-' : n(d => d <= sd)) + '</b></div><div>Within ' + P.lt + '-day lead time<b>' + n(d => d <= P.lt) + '</b></div><div>Within ' + result.rop + ' days<b>' + n(d => d <= result.rop) + '</b></div>';
+    $('bucketBar').style.display = 'none';
+    const lb = $('labelBar'); lb.style.display = 'flex';
+    lb.innerHTML = '<span class="flabel">Action</span>' + pill('p', 'ALL', 'All', plan.length, planFilter === 'ALL') + PLAN_CATS.map(c => pill('p', c[0], c[1], plan.filter(p => planCat(p.action)[0] === c[0]).length, planFilter === c[0])).join('') + pill('p', 'REPEAT', 'On previous plan', plan.filter(p => p.repeat).length, planFilter === 'REPEAT');
+    lb.querySelectorAll('.fpill').forEach(p => p.addEventListener('click', () => { planFilter = p.dataset.v; renderPlan(); }));
+    let rows = planFilter === 'ALL' ? plan : planFilter === 'REPEAT' ? plan.filter(p => p.repeat) : plan.filter(p => planCat(p.action)[0] === planFilter);
+    const heads = ['Window','Item No.','Description','Vel','Run-out date','Days left','Days left per BC','ADU','On hand','Open SO','Open PO (BC)','BC next receipt','Factory pending','Next supply PO','Factory ship date','Est. arrival','Factory note','Days uncovered','Gap qty','Action','Also check','Flagged since'];
+    $('headRow').innerHTML = heads.map(h => '<th' + (h === 'Days left' ? ' class="dlh"' : '') + '>' + h + '</th>').join('');
+    if (!rows.length) { $('emptyState').style.display = 'block'; $('resultTable').style.display = 'none'; $('capNote').style.display = 'none'; return; }
+    $('emptyState').style.display = 'none'; $('resultTable').style.display = '';
+    const CAP = 200, cn = $('capNote');
+    if (rows.length > CAP) { cn.style.display = 'block'; cn.textContent = 'Showing the first ' + CAP + ' of ' + rows.length.toLocaleString() + ' items (soonest run-out first). Full list is in the Excel export.'; rows = rows.slice(0, CAP); } else cn.style.display = 'none';
+    const dlc = d => d === null ? 'g' : d <= 30 ? 'r' : (sd !== null ? d <= sd : d <= 61) ? 'a' : d <= P.lt ? 'y' : '';
+    $('resultBody').innerHTML = rows.map(p => {
+      const i = p.item, x = p.nxt, cat = planCat(p.action);
+      const rd = i.projDay === null ? null : new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate() + i.projDay);
+      const c = (v, cls) => '<td' + (cls ? ' class="' + cls + '"' : '') + '>' + v + '</td>';
+      return '<tr' + (p.repeat ? ' class="rep" title="Also on the previous Run-out Plan"' : '') + '>' + c(esc(p.window)) + c('<strong>' + esc(i.itemNo) + '</strong>') +
+        '<td title="' + esc(i.desc) + '" style="max-width:200px;overflow:hidden;text-overflow:ellipsis">' + esc(i.desc) + '</td>' +
+        c(i.vel ? '<span class="vel ' + i.vel + '">' + i.vel + '</span>' : '') + c(rd ? ymd(rd) : 'Covered') +
+        '<td class="num dl ' + dlc(i.projDay) + '">' + (i.projDay === null ? '' : i.projDay) + '</td>' +
+        '<td class="num">' + (i.projDayBC === null ? '' : i.projDayBC) + '</td>' +
+        '<td class="num">' + fmt(i.adu, 2) + '</td><td class="num">' + fmt(i.onHand, 0) + '</td><td class="num">' + fmt(i.soQty, 0) + '</td><td class="num">' + fmt(i.poQty, 0) + '</td>' +
+        c(i.nextReceipt ? ymd(i.nextReceipt) : '') + '<td class="num">' + (i.facPending ? fmt(i.facPending, 0) : '') + '</td>' +
+        c(x ? esc(x.po) : '') + c(x && x.ship ? ymd(x.ship) : '') + c(x ? ymd(x.date) : '') + c(x ? esc(x.note) : '') +
+        '<td class="num">' + (p.uncDays || '') + '</td><td class="num">' + (p.gap ? fmt(p.gap, 0) : '') + '</td>' +
+        '<td class="act ' + cat[3] + '">' + esc(p.action) + '</td><td class="also">' + esc(p.also) + '</td>' + c(ymd(p.flaggedSince)) + '</tr>';
+    }).join('');
+    $('scrollTopInner').style.width = $('resultTable').scrollWidth + 'px';
+  }
 
   function renderFilters() {
     const { counts, bucketCounts, items } = result;
@@ -915,12 +1312,12 @@ const SGX = (function() {
   ];
   const COL_TIPS = {
     avail:'On Hand − Open SO', ip:'Inventory position = On Hand + Open PO − Open SO', availDoC:'Available ÷ ADU (calendar days)', ipDoC:'Inventory position ÷ ADU (calendar days)',
-    boQty:'Open SO not covered by On Hand (Open SO − On Hand, when positive)', shortQty:'Open SO not covered by On Hand + Open PO (Open SO − On Hand − Open PO, when positive)', lostUnits:'Stockouts only: ADU × days since last sale. Upper bound — the stockout began on or after the last sale.',
+    boQty:'Open SO not covered by On Hand (Open SO − On Hand, when positive)', shortQty:'Open SO not covered by On Hand + Open PO (Open SO − On Hand − Open PO, when positive)', lostUnits:'Stockouts only: ADU × days since last sale. Upper bound; the stockout began on or after the last sale.',
     projDate:'Projected run-out date: on hand + dated PO receipts − the greater of (open SO lines by ship date) or (ADU × days). Out now = nothing on hand. Blank = no run-out within LT + SS days.',
     roDriver:'What pushes the balance to zero: Sales orders (dated SO lines), Late SO lines (past ship date, counted as due today), or ADU (average daily usage burn)',
-    roSO:'The SO line whose ship qty takes the projected balance to zero (document / customer — qty, ship date)', roSOQty:'Cumulative open SO qty due on or before the run-out date', nextSODate:'Earliest Shipment Date on an open SO line (may be in the past = late)',
-    projDay:'Days until projected run-out (0 = out now or runs out today)', nextReceipt:'Earliest future Expected Receipt Date on an open PO line', pastDuePo:'Open PO qty past its Expected Receipt Date — not counted in the run-out projection',
-    excessQty:'Overstock: inventory position above Max. Dead / Obsolete: all on-hand + on-order units.', pushOutQty:'Open PO qty that lands the item above Max (or any PO on a Dead / Obsolete item) — push out or cancel candidates', excessVal:'Excess Qty × ASP (selling price, not cost)', revExposure:'(On hand + open PO) × ASP, full quantity',
+    roSO:'The SO line whose ship qty takes the projected balance to zero (document / customer; qty, ship date)', roSOQty:'Cumulative open SO qty due on or before the run-out date', nextSODate:'Earliest Shipment Date on an open SO line (may be in the past = late)',
+    projDay:'Days until projected run-out (0 = out now or runs out today)', nextReceipt:'Earliest future Expected Receipt Date on an open PO line', pastDuePo:'Open PO qty past its Expected Receipt Date; not counted in the run-out projection',
+    excessQty:'Overstock: inventory position above Max. Dead / Obsolete: all on-hand + on-order units.', pushOutQty:'Open PO qty that lands the item above Max (or any PO on a Dead / Obsolete item); push out or cancel candidates', excessVal:'Excess Qty × ASP (selling price, not cost)', revExposure:'(On hand + open PO) × ASP, full quantity',
     vel:'Revenue velocity (ADU × ASP): A = items making up the top 80% of daily revenue, B = next 15%, C = last 5% (and items with no ASP)', source:'ADU source system (Source Check)'
   };
 
@@ -977,32 +1374,32 @@ const SGX = (function() {
       const L = E.LABELS[i.label];
       const hl = i.label === 'SO_LAPSED' && (i.vel === 'A' || i.vel === 'B');
       const numCell = (v, dp, neg) => '<td class="num' + (neg && v !== null && v < 0 ? ' neg' : '') + '">' + fmt(v, dp) + '</td>';
-      return '<tr' + (hl ? ' class="hl" title="A/B velocity item with no sale in ' + P.fadingDays + '+ days — restock or retire"' : '') + '>' +
+      return '<tr' + (hl ? ' class="hl" title="A/B velocity item with no sale in ' + P.fadingDays + '+ days; restock or retire"' : '') + '>' +
         '<td><span class="badge ' + L.cls + '" title="' + esc(L.desc) + '">' + L.name + '</span></td>' +
         '<td><strong>' + esc(i.itemNo) + '</strong></td>' +
         '<td title="' + esc(i.desc) + '" style="max-width:220px;overflow:hidden;text-overflow:ellipsis">' + esc(i.desc) + '</td>' +
         '<td>' + esc(i.cat) + '</td>' +
-        '<td>' + (i.vel ? '<span class="vel ' + i.vel + '">' + i.vel + '</span>' : '—') + '</td>' +
-        '<td>' + (i.outNow ? '<span class="neg">Out now</span>' : (i.projDate ? ymd(i.projDate) : '—')) + '</td>' +
+        '<td>' + (i.vel ? '<span class="vel ' + i.vel + '">' + i.vel + '</span>' : '-') + '</td>' +
+        '<td>' + (i.outNow ? '<span class="neg">Out now</span>' : (i.projDate ? ymd(i.projDate) : '-')) + '</td>' +
         numCell(i.outNow ? 0 : i.projDay, 0) +
-        '<td>' + esc(i.roDriver || '—') + '</td>' +
-        '<td title="' + esc(i.roSO) + '" style="max-width:260px;overflow:hidden;text-overflow:ellipsis">' + esc(i.roSO || '—') + '</td>' +
+        '<td>' + esc(i.roDriver || '-') + '</td>' +
+        '<td title="' + esc(i.roSO) + '" style="max-width:260px;overflow:hidden;text-overflow:ellipsis">' + esc(i.roSO || '-') + '</td>' +
         numCell(i.roSOQty || null, 0) +
-        '<td>' + (i.nextSODate ? ymd(i.nextSODate) : '—') + '</td>' +
+        '<td>' + (i.nextSODate ? ymd(i.nextSODate) : '-') + '</td>' +
         numCell(i.adu, 2) + numCell(i.onHand, 0) + numCell(i.soQty, 0) + numCell(i.poQty, 0) +
-        '<td>' + (i.nextReceipt ? ymd(i.nextReceipt) : '—') + '</td>' +
-        '<td class="num">' + (i.pastDuePo ? '<span class="neg">' + fmt(i.pastDuePo, 0) + '</span>' : '—') + '</td>' +
+        '<td>' + (i.nextReceipt ? ymd(i.nextReceipt) : '-') + '</td>' +
+        '<td class="num">' + (i.pastDuePo ? '<span class="neg">' + fmt(i.pastDuePo, 0) + '</span>' : '-') + '</td>' +
         numCell(i.avail, 0, true) + numCell(i.ip, 0, true) + numCell(i.availDoC, 0, true) + numCell(i.ipDoC, 0, true) +
-        '<td class="num">' + (i.boQty ? fmt(i.boQty, 0) : '—') + '</td>' +
-        '<td class="num">' + (i.shortQty ? '<span class="neg">' + fmt(i.shortQty, 0) + '</span>' : '—') + '</td>' +
-        '<td>' + (i.lastSale ? ymd(i.lastSale) : '—') + '</td>' +
+        '<td class="num">' + (i.boQty ? fmt(i.boQty, 0) : '-') + '</td>' +
+        '<td class="num">' + (i.shortQty ? '<span class="neg">' + fmt(i.shortQty, 0) + '</span>' : '-') + '</td>' +
+        '<td>' + (i.lastSale ? ymd(i.lastSale) : '-') + '</td>' +
         numCell(i.dsl, 0) + numCell(i.lostUnits, 0) +
-        '<td>' + esc(i.source || '—') + '</td>' +
-        '<td class="num">' + (i.asp !== null ? fmtMoney(i.asp) : '—') + '</td>' +
+        '<td>' + esc(i.source || '-') + '</td>' +
+        '<td class="num">' + (i.asp !== null ? fmtMoney(i.asp) : '-') + '</td>' +
         numCell(i.excessQty || null, 0) +
-        '<td class="num">' + (i.pushOutQty ? '<span class="neg">' + fmt(i.pushOutQty, 0) + '</span>' : '—') + '</td>' +
-        '<td class="num">' + (i.excessVal !== null ? fmtMoney(i.excessVal) : '—') + '</td>' +
-        '<td class="num">' + (i.revExposure !== null ? fmtMoney(i.revExposure) : '—') + '</td>' +
+        '<td class="num">' + (i.pushOutQty ? '<span class="neg">' + fmt(i.pushOutQty, 0) + '</span>' : '-') + '</td>' +
+        '<td class="num">' + (i.excessVal !== null ? fmtMoney(i.excessVal) : '-') + '</td>' +
+        '<td class="num">' + (i.revExposure !== null ? fmtMoney(i.revExposure) : '-') + '</td>' +
         '</tr>';
     }).join('');
     $('scrollTopInner').style.width = $('resultTable').scrollWidth + 'px';
@@ -1018,6 +1415,25 @@ const SGX = (function() {
     const bName = k => E.BUCKETS.find(b => b.key === k).name;
     const toRow = i => [bName(i.bucket), E.LABELS[i.label].name, i.itemNo, i.desc, i.cat, i.uom, i.vel || '', i.outNow ? 'Out now' : (i.projDate ? ymd(i.projDate) : ''), i.outNow ? 0 : (i.projDay === null ? '' : i.projDay), i.roDriver, i.roSO, i.roSOQty ? Math.round(i.roSOQty) : '', i.nextSODate ? ymd(i.nextSODate) : '', r2(i.adu), i.onHand, i.soQty, i.poQty, i.nextReceipt ? ymd(i.nextReceipt) : '', i.pastDuePo || '', i.avail, i.ip, r2(i.availDoC), r2(i.ipDoC), i.boQty || '', i.shortQty || '', i.lastSale ? ymd(i.lastSale) : '', i.dsl === null ? '' : i.dsl, i.lostUnits === null ? '' : Math.round(i.lostUnits), i.source, i.method, i.asp === null ? '' : i.asp, i.excessQty ? Math.round(i.excessQty) : '', i.pushOutQty ? Math.round(i.pushOutQty) : '', i.excessVal === null ? '' : r2(i.excessVal), i.revExposure === null ? '' : r2(i.revExposure), E.LABELS[i.label].desc];
     const widths = [16,24,18,36,14,7,8,14,9,14,48,12,12,9,10,10,10,14,13,12,14,11,10,12,12,13,11,13,12,30,9,11,13,13,14,60].map(w => ({ wch:w }));
+    if (result.plan.length) {
+      const today0 = new Date(); const t0 = new Date(today0.getFullYear(), today0.getMonth(), today0.getDate());
+      const ph = ['Planning window','Item No.','Description','Velocity','Run-out date','Days left','Days left per BC','ADU','On hand','Open SO','Open PO (BC)','BC next receipt','Factory pending','Next supply PO','Factory ship date','Est. arrival','Factory note','Days uncovered','Gap qty','Action','Also check','Flagged since','Planner action / notes'];
+      const pr = result.plan.map(p => { const i = p.item, x = p.nxt; return [p.window, i.itemNo, i.desc, i.vel || '', i.projDay === null ? 'Covered' : ymd(new Date(t0.getFullYear(), t0.getMonth(), t0.getDate() + i.projDay)), i.projDay === null ? '' : i.projDay, i.projDayBC === null ? '' : i.projDayBC, r2(i.adu), i.onHand, i.soQty, i.poQty, i.nextReceipt ? ymd(i.nextReceipt) : '', i.facPending || '', x ? x.po : '', x && x.ship ? ymd(x.ship) : '', x ? ymd(x.date) : '', x ? x.note : '', p.uncDays || '', p.gap || '', p.action, p.also, ymd(p.flaggedSince), '']; });
+      const wsP = XLSX.utils.aoa_to_sheet([ph, ...pr]);
+      wsP['!cols'] = [17,20,34,8,12,9,10,9,10,10,11,12,11,11,12,12,22,10,10,60,60,12,30].map(w => ({ wch:w }));
+      wsP['!autofilter'] = { ref: XLSX.utils.encode_range({ s:{ r:0, c:0 }, e:{ r:pr.length, c:ph.length - 1 } }) };
+      wsP['!freeze'] = { xSplit:3, ySplit:1 };
+      XLSX.utils.book_append_sheet(wb, wsP, 'Run-out Plan');
+    }
+    if (result.sup && result.sup.upd.length) {
+      const inPlan = new Set(result.plan.map(p => p.item.itemNo));
+      const U = result.sup.upd.slice().sort((a,b) => (inPlan.has(b.item) - inPlan.has(a.item)) || String(a.item).localeCompare(String(b.item)) || String(a.po).localeCompare(String(b.po)));
+      const uh = ['On Run-out Plan','Item No.','PO','BC location','BC outstanding','BC expected receipt','Factory pending','Factory ship date','Est. arrival','Days off','Update needed'];
+      const wsU = XLSX.utils.aoa_to_sheet([uh, ...U.map(u => [inPlan.has(u.item) ? 'Yes' : '', u.item, u.po, u.loc || '', u.bcQty === null ? '' : u.bcQty, u.bcDate ? ymd(u.bcDate) : '', u.facPending === null ? '' : u.facPending, u.ship ? ymd(u.ship) : '', u.arr ? ymd(u.arr) : '', u.off === null ? '' : u.off, u.msg])]);
+      wsU['!cols'] = [10,20,10,11,12,13,12,13,12,9,90].map(w => ({ wch:w }));
+      wsU['!autofilter'] = { ref: XLSX.utils.encode_range({ s:{ r:0, c:0 }, e:{ r:U.length, c:uh.length - 1 } }) };
+      XLSX.utils.book_append_sheet(wb, wsU, 'BC Updates');
+    }
     const sorted = sortItemsDefault(result.items);
     const addTab = (name, rows) => { const ws = XLSX.utils.aoa_to_sheet([hdr, ...rows.map(toRow)]); ws['!cols'] = widths; ws['!autofilter'] = { ref: XLSX.utils.encode_range({ s:{ r:0, c:0 }, e:{ r:rows.length, c:hdr.length - 1 } }) }; XLSX.utils.book_append_sheet(wb, ws, name); };
     addTab('Act Now', sorted.filter(i => i.bucket === 'ACT'));
@@ -1028,13 +1444,13 @@ const SGX = (function() {
 
     const { counts, bucketCounts, stats } = result, a = parsed.adu;
     const notes = [
-      ['StockGard™ — Run Notes'],
+      ['StockGard™ Run Notes'],
       ['Export date', today],
-      ['Files', 'Items: ' + loaded.items.file + ' | ADU: ' + loaded.adu.file + ['newitems','sales','purch'].map(r => ' | ' + ROLE_NAMES[r] + ': ' + (loaded[r] ? loaded[r].file : 'not loaded')).join('')],
+      ['Files', 'Items: ' + loaded.items.file + ' | ADU: ' + loaded.adu.file + ['newitems','sales','purch'].map(r => ' | ' + ROLE_NAMES[r] + ': ' + (loaded[r] ? loaded[r].file : 'not loaded')).join('') + ' | Factory schedule: ' + (loaded.factory.length ? loaded.factory[0].file : 'not loaded') + ' | Packing lists: ' + (loaded.packing.length ? [...new Set(loaded.packing.map(p => p.file))].join(', ') : 'not loaded') + ' | Previous export: ' + (loaded.prevplan ? loaded.prevplan.file : 'not loaded')],
       [''],
       ['PARAMETERS (calendar days)'],
       ['Lead Time', P.lt], ['Safety Stock', P.ss], ['Reorder Point (LT + SS)', P.lt + P.ss], ['Order Cycle', P.cycle], ['Max (ROP + Order Cycle)', P.lt + P.ss + P.cycle],
-      ['Runs Out window: projected days left ≤', P.imminent], ['Projection horizon (LT + SS)', P.lt + P.ss], ['Stockout – Active: last sale ≤', P.activeDays], ['Stockout – Fading: last sale ≤', P.fadingDays], ['% Adjustment to ADU', P.pct],
+      ['Runs Out window: projected days left ≤', P.imminent], ['Projection horizon (LT + SS)', P.lt + P.ss], ['Stockout - Active: last sale ≤', P.activeDays], ['Stockout - Fading: last sale ≤', P.fadingDays], ['% Adjustment to ADU', P.pct],
       [''],
       ['BUCKET / LABEL COUNTS', 'Items', 'Rule']
     ];
@@ -1044,15 +1460,24 @@ const SGX = (function() {
     });
     notes.push(['TOTAL', result.items.length, '']);
     notes.push(['']);
-    notes.push(['EVALUATION ORDER', 'Oversold (any item) → Backorder – Expedite PO (any item) → Stockout labels (on hand ≤ 0) → Runs Out Soon (on hand > 0, projected run-out within the window) → Critical → Reorder → Stable → Overstock. Items with no demand signal: New (Zero Shipped file) → Inactive (no stock/PO/SO) → Dead Inventory (ADU = 0) → Obsolete (no ADU on record).']);
+    notes.push(['EVALUATION ORDER', 'Oversold (any item) → Backorder - Expedite PO (any item) → Stockout labels (on hand ≤ 0) → Runs Out Soon (on hand > 0, projected run-out within the window) → Critical → Reorder → Stable → Overstock. Items with no demand signal: New (Zero Shipped file) → Inactive (no stock/PO/SO) → Dead Inventory (ADU = 0) → Obsolete (no ADU on record).']);
     notes.push(['RUN-OUT PROJECTION', 'Day by day out to LT + SS: on hand + PO receipts on their Expected Receipt Date − the greater of (open SO lines by Shipment Date, late lines due today) or (ADU × days). Past-due PO lines are left out. Act Now sorts items with stock on the floor by run-out date first, then items already at zero.']);
     if (parsed.sales) { notes.push(['Sales Lines used / left out', parsed.sales.kept + ' / ' + parsed.sales.excluded + ' (' + parsed.sales.rule + ')']); notes.push(['Items with SO qty not found in lines (due today) / more in lines than Items view', stats.soUndated + ' / ' + stats.soLinesOver]); }
-    else notes.push(['Sales Lines', 'not loaded — all open SO due today']);
+    else notes.push(['Sales Lines', 'not loaded; all open SO due today']);
     if (parsed.purch) { notes.push(['Purchase Lines used / left out', parsed.purch.kept + ' / ' + parsed.purch.excluded + ' (' + parsed.purch.rule + ')']); notes.push(['Past-due PO lines left out of projection (lines / units / items)', stats.pastDuePoLines + ' / ' + Math.round(stats.pastDuePoQty) + ' / ' + stats.pastDuePoItems]); notes.push(['Items where PO line total ≠ Items view', stats.poMismatch]); }
-    else notes.push(['Purchase Lines', 'not loaded — projection ignores incoming POs']);
+    else notes.push(['Purchase Lines', 'not loaded; projection ignores incoming POs']);
+    notes.push(['']);
+    notes.push(['RUN-OUT PLAN']);
+    notes.push(['Items on the plan', result.plan.length, 'Stock on hand and a projected run-out within ' + result.rop + ' days (corrected supply or BC), or covered only once the supply schedule is applied']);
+    notes.push(['Supply settings', 'Ocean transit ' + P.transit + ' d · Container ETA ' + (P.contEta || 'ship date + transit') + ' · Shutdown delay ' + P.shutDelay + ' d · Shutdown date ' + (P.shutDate || 'not set')]);
+    notes.push(['Supply priority', 'China POs: container (packing list) ETA, then factory ship date + transit (today + transit if the factory is late), then BC AT_SEA date. China PO lines on no list are left out and listed under Also check. Other vendors: BC Expected Receipt Date.']);
+    notes.push(['Order-by date', 'Run-out date minus (lead time + shutdown delay)']);
+    notes.push(['Gap qty', 'ADU x days between run-out and the next supply landing (or a new order placed today)']);
+    if (result.sup) { notes.push(['Factory schedule lines / packing list lines', result.sup.facLines + ' / ' + result.sup.packLines]); notes.push(['BC PO lines needing an update', result.sup.upd.length]); }
+    if (parsed.prev) notes.push(['Previous export', parsed.prev.file + ': ' + result.plan.filter(p => p.repeat).length + ' items still on the plan']);
     notes.push(['']);
     notes.push(['CALLOUT']);
-    notes.push(['Stockout – Lapsed items', stats.lapsed]);
+    notes.push(['Stockout - Lapsed items', stats.lapsed]);
     notes.push(['   of which A/B velocity', stats.lapsedAB]);
     notes.push(['']);
     notes.push(['DATA QUALITY']);
@@ -1068,19 +1493,19 @@ const SGX = (function() {
       notes.push(['Zero Shipped items not in Items export', stats.newNotInMaster]);
     }
     notes.push(['']);
-    notes.push(['EXCESS — ASP-based (selling price), not cost']);
-    notes.push(['Excess above Max (Overstock above Max + Dead Inventory full qty)', a.hasAsp ? r2(stats.exTotal) : '—']);
-    notes.push(['   of which on hand', a.hasAsp ? r2(stats.exOH) : '—']);
-    notes.push(['   of which on order — push-out / cancel candidates', a.hasAsp ? r2(stats.exPush) : '—', stats.exPushItems + ' items (Overstock above Max: ' + r2(stats.exPushOverstock) + '; Dead / Obsolete: ' + r2(stats.exPushDead) + ')']);
-    notes.push(['   Overstock / Dead Inventory / Obsolete', a.hasAsp ? r2(stats.exByLabel.OVERSTOCK) + ' / ' + r2(stats.exByLabel.DEAD) + ' / ' + r2(stats.exByLabel.OBSOLETE) : '—', 'Obsolete has no sale price: ' + Math.round(stats.obsoleteUnits) + ' units valued at $0']);
-    notes.push(['Full bucket value, on hand + open PO (for reference)', a.hasAsp ? r2(stats.excessRev) : '—']);
+    notes.push(['EXCESS: ASP-based (selling price), not cost']);
+    notes.push(['Excess above Max (Overstock above Max + Dead Inventory full qty)', a.hasAsp ? r2(stats.exTotal) : '-']);
+    notes.push(['   of which on hand', a.hasAsp ? r2(stats.exOH) : '-']);
+    notes.push(['   of which on order; push-out / cancel candidates', a.hasAsp ? r2(stats.exPush) : '-', stats.exPushItems + ' items (Overstock above Max: ' + r2(stats.exPushOverstock) + '; Dead / Obsolete: ' + r2(stats.exPushDead) + ')']);
+    notes.push(['   Overstock / Dead Inventory / Obsolete', a.hasAsp ? r2(stats.exByLabel.OVERSTOCK) + ' / ' + r2(stats.exByLabel.DEAD) + ' / ' + r2(stats.exByLabel.OBSOLETE) : '-', 'Obsolete has no sale price: ' + Math.round(stats.obsoleteUnits) + ' units valued at $0']);
+    notes.push(['Full bucket value, on hand + open PO (for reference)', a.hasAsp ? r2(stats.excessRev) : '-']);
     notes.push(['Velocity', stats.velBasis === 'revenue'
       ? 'Revenue-based (ADU × ASP): A = items making up the top 80% of daily revenue, B = next 15%, C = last 5%. Items with a demand signal only; ' + stats.velNoAsp + ' items with ADU but no ASP placed in C.'
       : 'Units-based fallback (no ASP column): A = top 80% of total ADU, B = next 15%, C = last 5%.']);
-    notes.push(['Est. Lost Units', 'Stockout labels only: ADU × days since last sale. Upper bound — the stockout began on or after the last sale.']);
+    notes.push(['Est. Lost Units', 'Stockout labels only: ADU × days since last sale. Upper bound; the stockout began on or after the last sale.']);
     notes.push(['']);
     notes.push(['Tool', 'StockGard™ by ConfigGard™']);
-    notes.push(['Attribution', 'Ron Jones — linkedin.com/in/ronjones4133/']);
+    notes.push(['Attribution', 'Ron Jones, linkedin.com/in/ronjones4133/']);
     const wsN = XLSX.utils.aoa_to_sheet(notes); wsN['!cols'] = [{ wch:62 }, { wch:16 }, { wch:110 }];
     XLSX.utils.book_append_sheet(wb, wsN, 'Run Notes');
     wb.Props = { Title:'StockGard Action Queue', Author:'Ron Jones' };
@@ -1097,22 +1522,24 @@ const SGX = (function() {
 
   // ---------- Reset / status ----------
   function reset() {
-    loaded = { items:null, adu:null, newitems:null, sales:null, purch:null };
-    parsed = { master:null, adu:null, newp:null, sales:null, purch:null, itemsExcluded:0, itemsDup:0 };
-    result = null; activeBucket = 'ALL'; activeLabel = 'ALL'; sortState = { key:null, dir:'desc' };
-    Object.assign(P, { lt:90, ss:30, cycle:60, imminent:14, activeDays:90, fadingDays:180, pct:0 });
+    loaded = { items:null, adu:null, newitems:null, sales:null, purch:null, factory:[], packing:[], prevplan:null };
+    parsed = { master:null, adu:null, newp:null, sales:null, purch:null, fac:null, pack:null, prev:null, itemsExcluded:0, itemsDup:0 };
+    result = null; activeBucket = 'ALL'; activeLabel = 'ALL'; sortState = { key:null, dir:'desc' }; viewMode = 'plan'; planFilter = 'ALL';
+    Object.assign(P, { lt:90, ss:30, cycle:60, imminent:14, activeDays:90, fadingDays:180, pct:0, transit:35, contEta:'', shutDelay:21, shutDate:'' });
     clearTimeout(rescoreT); stopTicker();
     $('results').style.display = 'none';
     $('sbar').className = 'sbar';
     $('fileInput').value = ''; $('fileInput2').value = '';
-    inLT.value = ''; inSS.value = ''; refreshLock();
+    inLT.value = ''; inSS.value = ''; refreshLock(); markLoaded();
     $('hero').classList.remove('compact');
     window.scrollTo({ top:0, behavior:'smooth' });
   }
-  function sb(type, msg, showReset) {
+  function sb(type, msg, showReset, actionHtml) {
     const b = $('sbar');
     b.className = 'sbar on' + (type ? ' ' + type : '');
-    b.innerHTML = (type === 'loading' ? '<div class="spin"></div>' : '') + '<span>' + msg + '</span>' + (showReset ? ' <a href="#" id="sbarReset" style="margin-left:12px;font-weight:700;text-decoration:underline;cursor:pointer">↺ Start over</a>' : '');
+    const icon = type === 'loading' ? '<div class="spin"></div>' : ({ ok:'✓', err:'!', wait:'›' })[type] || 'i';
+    msg = String(msg).replace(/^[✓✗]\s*/, '');
+    b.innerHTML = '<span class="sb-ic">' + icon + '</span><span class="sb-msg">' + msg + '</span><span class="sb-act">' + (actionHtml || '') + (showReset ? '<a href="#" id="sbarReset" class="sb-reset">↺ Start over</a>' : '') + '</span>';
     if (showReset) $('sbarReset').addEventListener('click', e => { e.preventDefault(); reset(); });
   }
 
